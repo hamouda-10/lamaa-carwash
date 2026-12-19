@@ -2439,42 +2439,101 @@ function paintCustPill() {
     const om = document.querySelector('#custMenu'); if (om) om.remove();
     if (!CUST) return;
     const nm = (CUST.name || '').trim();
+    const short = nm.split(/\s+/)[0] || nm;
     const initial = nm ? nm.charAt(0) : '؟';
     const s = document.createElement('span');
     s.id = 'custPill';
     s.className = 'custPill';
-    s.innerHTML = '<button type="button" class="custAva" id="custAva" aria-label="حسابي">' + esc(initial) + '</button>' +
-      '<span class="custName">' + esc(nm) + '</span>' +
-      '<a href="#" class="custOut" id="custOut">خروج</a>';
+    s.innerHTML =
+      '<button type="button" class="custAva" id="custAva" aria-label="بروفايلي">' +
+        (CUST.avatar ? '<img src="' + esc(CUST.avatar) + '" alt="">' : '<b>' + esc(initial) + '</b>') +
+      '</button>' +
+      '<span class="custName" id="custName">' + esc(short) + '</span>';
     box.appendChild(s);
 
-    const logout = async (e) => {
-      if (e) e.preventDefault();
-      const m = document.querySelector('#custMenu'); if (m) m.remove();
-      try { await api('/api/customer/logout', {}); } catch (err) { }
-      CUST = null; CUST_BOOKINGS = []; paintCustPill(); render();
-    };
-    s.querySelector('#custOut').onclick = logout;
+    const closeMenu = () => { const m = document.querySelector('#custMenu'); if (m) m.remove(); };
 
     s.querySelector('#custAva').onclick = (e) => {
       e.stopPropagation();
-      const ex = document.querySelector('#custMenu');
-      if (ex) { ex.remove(); return; }
+      if (document.querySelector('#custMenu')) { closeMenu(); return; }
       const r = e.currentTarget.getBoundingClientRect();
       const m = document.createElement('div');
       m.id = 'custMenu';
-      m.innerHTML = '<b>' + esc(nm || 'حسابي') + '</b>' +
-        '<button type="button" id="custMenuOut">تسجيل الخروج</button>';
+      m.innerHTML =
+        '<div class="cmHead">' +
+          '<span class="cmAva">' + (CUST.avatar ? '<img src="' + esc(CUST.avatar) + '" alt="">' : '<b>' + esc(initial) + '</b>') + '</span>' +
+          '<span class="cmWho"><b id="cmName">' + esc(nm || 'حسابي') + '</b>' +
+            (CUST.email && /@/.test(CUST.email) && !/lamaa/i.test(CUST.email) && !/^\d{8,}@/.test(CUST.email) ? '<small dir="ltr">' + esc(CUST.email) + '</small>' : '') +
+            (CUST.phone ? '<small dir="ltr">' + esc(CUST.phone) + '</small>' : '') + '</span>' +
+        '</div>' +
+        '<button type="button" class="cmItem" id="cmEditName">تعديل الاسم</button>' +
+        '<div class="cmForm hide" id="cmNameForm"><input id="cmNameIn" maxlength="80" placeholder="اسمك"><div class="cmRow"><button type="button" class="cmSave" id="cmNameSave">حفظ</button><button type="button" class="cmCancel" id="cmNameCancel">إلغاء</button></div></div>' +
+        '<button type="button" class="cmItem" id="cmPhoto">تغيير الصورة</button>' +
+        '<input type="file" id="cmFile" accept="image/*" style="display:none">' +
+        '<div class="cmMsg hide" id="cmMsg"></div>' +
+        '<button type="button" class="cmOut" id="cmOut">تسجيل الخروج</button>';
       document.body.appendChild(m);
-      const top = Math.round(r.bottom + 8);
-      m.style.top = top + 'px';
-      const mw = m.getBoundingClientRect().width || 180;
-      const left = Math.min(Math.max(10, Math.round(r.left)), Math.max(10, Math.round(window.innerWidth - mw - 10)));
+      const mw = m.getBoundingClientRect().width || 240;
+      const left = Math.min(Math.max(8, Math.round(r.left)), Math.max(8, Math.round(window.innerWidth - mw - 8)));
+      m.style.top = Math.round(r.bottom + 8) + 'px';
       m.style.left = left + 'px';
-      m.querySelector('#custMenuOut').onclick = logout;
+
+      const say = (t, bad) => { const el = m.querySelector('#cmMsg'); el.textContent = t; el.className = 'cmMsg' + (bad ? ' bad' : ''); };
+      const save = async (payload) => {
+        try {
+          const r2 = await api('/api/customer/profile', payload);
+          CUST = r2.customer || CUST;
+          paintCustPill();
+          return true;
+        } catch (err) { const msg = (err && err.message) ? err.message : ''; say(msg && !/^HTTP /.test(msg) ? msg : 'مقدرناش نحفظ التعديل، جرّب تاني', true); return false; }
+      };
+
+      const nf = m.querySelector('#cmNameForm'), ni = m.querySelector('#cmNameIn');
+      m.querySelector('#cmEditName').onclick = () => {
+        nf.classList.toggle('hide');
+        if (!nf.classList.contains('hide')) { ni.value = nm; ni.focus(); }
+      };
+      m.querySelector('#cmNameCancel').onclick = () => nf.classList.add('hide');
+      m.querySelector('#cmNameSave').onclick = async () => {
+        const v = ni.value.trim();
+        if (v.length < 2) { say('اكتب اسمك (حرفين على الأقل)', true); return; }
+        if (await save({ name: v })) { closeMenu(); }
+      };
+
+      const file = m.querySelector('#cmFile');
+      m.querySelector('#cmPhoto').onclick = () => file.click();
+      file.onchange = () => {
+        const f = file.files && file.files[0];
+        if (!f) return;
+        if (!/^image\//.test(f.type) && !/\.(heic|heif)$/i.test(f.name || '')) { say('اختار صورة (JPG أو PNG)', true); return; }
+        const img = new Image();
+        const url = URL.createObjectURL(f);
+        img.onload = async () => {
+          try {
+            const S2 = 160;
+            const cv = document.createElement('canvas');
+            cv.width = S2; cv.height = S2;
+            const ctx = cv.getContext('2d');
+            const side = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S2, S2);
+            const data = cv.toDataURL('image/jpeg', 0.82);
+            if (await save({ avatar: data })) { closeMenu(); }
+          } catch (e) { say('مقدرناش نجهز الصورة', true); }
+          URL.revokeObjectURL(url);
+        };
+        img.onerror = () => { const heic = /\.hei[cf]$/i.test(f.name || '') || /heic|heif/i.test(f.type || ''); say(heic ? 'صور الآيفون بصيغة HEIC مش مدعومة في المتصفح. من الآيفون: الإعدادات ← الكاميرا ← التنسيقات ← "الأكثر توافقاً"، أو اختار صورة PNG/JPG.' : 'الصورة مش مقروءة، جرّب صورة تانية (JPG أو PNG).', true); URL.revokeObjectURL(url); };
+        img.src = url;
+      };
+
+      m.querySelector('#cmOut').onclick = async () => {
+        closeMenu();
+        try { await api('/api/customer/logout', {}); } catch (err) { }
+        CUST = null; CUST_BOOKINGS = []; paintCustPill(); render();
+      };
+
       setTimeout(() => {
-        document.addEventListener('click', function close(ev) {
-          if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', close); }
+        document.addEventListener('click', function onDoc(ev) {
+          if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', onDoc); }
         });
       }, 0);
     };
@@ -3363,7 +3422,7 @@ boot();
     var d = deferred; deferred = null;
     d.prompt();
     if (d.userChoice && d.userChoice.then) d.userChoice.then(function (c) {
-      if (c && c.outcome === 'accepted') { bar.classList.add('hide'); if (topBtn) topBtn.classList.add('hide'); }
+      if (c && c.outcome === 'accepted') { bar.classList.add('hide'); if (topBtn) topBtn.textContent = 'التطبيق متثبت ✓'; }
     });
     return true;
   }
@@ -3373,9 +3432,20 @@ boot();
   });
   window.addEventListener('appinstalled', function () {
     bar.classList.add('hide'); deferred = null;
-    if (topBtn) topBtn.classList.add('hide');
+    if (topBtn) topBtn.textContent = 'التطبيق متثبت ✓';
   });
-  if (topBtn) topBtn.addEventListener('click', function () { runPrompt(); });
+  if (topBtn) {
+    // The install button is permanent: no condition ever hides it.
+    topBtn.classList.remove('hide');
+    if (standalone) {
+      topBtn.textContent = 'التطبيق متثبت ✓';
+      topBtn.setAttribute('title', 'التطبيق متثبت');
+    }
+    topBtn.addEventListener('click', function () {
+      if (standalone) { location.href = '/install'; return; }
+      if (!runPrompt()) location.href = '/install';
+    });
+  }
 
   // The bar never goes away by dismissal: it stays until the site is installed.
   var link = bar.querySelector('.ibLink');

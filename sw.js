@@ -1,6 +1,29 @@
-// service worker: بيخلي الموقع يتثبت على الشاشة الرئيسية، وبيفضل شبكة الأول
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+// service worker — نسخة الكاش و التحديث
+// القاعدة: الشبكة الأول دايماً، والكاش للطوارئ بس. أي نسخة قديمة بتتمسح مع التحديث.
+const VERSION = 'lamaa-2026-12-19-3';
+const CACHE = VERSION;
+
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    try { const c = await caches.open(CACHE); await c.addAll(['/offline.html']); } catch (err) { }
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+    const cs = await self.clients.matchAll({ type: 'window' });
+    cs.forEach((c) => { try { c.postMessage({ type: 'sw-updated', version: VERSION }); } catch (err) { } });
+  })());
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data === 'skip-waiting') self.skipWaiting();
+});
+
 self.addEventListener('push', (e) => {
   e.waitUntil((async () => {
     let t = 'لمعة مدينتي', b = 'فيه تحديث على الحجوزات';
@@ -12,11 +35,34 @@ self.addEventListener('push', (e) => {
     await self.registration.showNotification(t, { body: b, icon: '/img/icon-192.png', badge: '/img/icon-192.png', dir: 'rtl', lang: 'ar', data: { url: '/admin' } });
   })());
 });
+
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   e.waitUntil(self.clients.openWindow('/admin'));
 });
+
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  if (url.pathname.startsWith('/api/')) return; // الـAPI دايماً من الشبكة
+
+  e.respondWith((async () => {
+    try {
+      const fresh = await fetch(req, req.mode === 'navigate' ? { cache: 'no-store' } : undefined);
+      if (fresh && fresh.ok && (req.mode === 'navigate' || /\.(js|css|png|webp|jpg|svg|woff2|ico)$/.test(url.pathname))) {
+        try { const c = await caches.open(CACHE); c.put(req, fresh.clone()); } catch (err) { }
+      }
+      return fresh;
+    } catch (err) {
+      const hit = await caches.match(req);
+      if (hit) return hit;
+      if (req.mode === 'navigate') {
+        const off = await caches.match('/offline.html');
+        if (off) return off;
+      }
+      throw err;
+    }
+  })());
 });

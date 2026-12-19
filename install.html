@@ -37,6 +37,13 @@ h2 .en{display:block;font-size:13px;color:#6b7f85;font-weight:600;direction:ltr;
 .ok{font-size:12.5px;color:#0a6b3f;background:#e8f7ee;border-radius:12px;padding:11px 12px;line-height:1.7;margin-top:10px;display:none}
 .fine{font-size:12.5px;color:var(--muted);line-height:1.8;margin:0}
 .fine .en{display:block;direction:ltr;text-align:right;margin-top:3px}
+.homeBtn{display:flex;align-items:center;gap:7px;min-height:44px;margin:0 0 10px;padding:9px 13px;border-radius:13px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);color:#fff;text-decoration:none;font-weight:800;font-size:13.5px;
+  max-width:100%;box-sizing:border-box}
+.homeBtn svg{width:18px;height:18px;flex:0 0 auto}
+.homeBtn span{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.homeBtn .en{font-size:11px;color:#b7d5e4;font-weight:600;direction:ltr;text-align:right}
+.homeBtn:active{background:rgba(255,255,255,.2)}
 footer{text-align:center;color:#7d9298;font-size:12px;padding:6px 16px calc(24px + env(safe-area-inset-bottom))}
 footer a{color:#0d7db4;text-decoration:none}
 @media(max-width:360px){.where .ar{font-size:16.5px}.step{font-size:16px}}
@@ -58,6 +65,10 @@ footer a{color:#0d7db4;text-decoration:none}
 </head>
 <body>
 <header>
+  <a class="homeBtn" href="/" aria-label="رجوع للشاشة الرئيسية · Back to home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    <span>رجوع للشاشة الرئيسية<span class="en">Back to home</span></span>
+  </a>
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
     <span>لمعة مدينتي</span>
@@ -76,7 +87,7 @@ footer a{color:#0d7db4;text-decoration:none}
     </div>
   </div>
 
-  <div class="card" id="tapCard" style="display:none">
+  <div class="card" id="tapCard">
     <button class="btn" id="tapBtn" type="button">ثبّت التطبيق دلوقتي · Install now</button>
     <p class="fine" id="tapHint" style="margin-top:8px;text-align:center">لو الزرار مش شغال، استخدم خطوات المتصفح تحت.<span class="en">If the button does nothing, use the browser steps below.</span></p>
     <div class="ok" id="tapOk">تم التثبيت. هتلاقي الأيقونة على شاشتك.<span class="en">Installed. The icon is on your home screen.</span></div>
@@ -101,7 +112,8 @@ footer a{color:#0d7db4;text-decoration:none}
     <p class="fine">انسخ اللينك وافتحه في سفاري (آيفون) أو كروم (أندرويد)، وبعدها كمّل الخطوات.
       <span class="en">Copy the link and open it in Safari (iPhone) or Chrome (Android), then follow the steps.</span></p>
     <button class="btn sec" id="copyBtn" type="button">انسخ اللينك · Copy link</button>
-    <a class="btn sec" href="/" style="margin-top:9px">افتح الموقع · Open the site</a>
+    <button class="btn sec" id="barBack" type="button">رجّع شريط التثبيت · Show the install bar again</button>
+    <a class="btn sec" href="/" style="margin-top:9px">رجوع للشاشة الرئيسية · Back to home</a>
   </div>
 </main>
 
@@ -174,7 +186,7 @@ footer a{color:#0d7db4;text-decoration:none}
   } else if (iOS) {
     name = ['انت فاتح من سفاري على آيفون','You are in Safari on iPhone'];
     steps = [
-      S('دوس على زر المشاركة ' + SHARE + ' في شريط سفاري اللي تحت (المربع اللي طالع منه سهم).', 'Tap the Share button ' + SHARE + ' in Safari’s bottom bar (square with an arrow).', ''),
+      S('دوس على زر المشاركة ' + SHARE + ' في شريط سفاري — فوق في شريط العنوان في النسخ الجديدة، أو تحت في النسخ الأقدم (المربع اللي طالع منه سهم).', 'Tap the Share button ' + SHARE + ' in Safari — in the top address bar on newer iOS, or at the bottom on older ones (square with an arrow).', ''),
       S('اختار «إضافة إلى الشاشة الرئيسية» ' + PLUS + ' من القائمة.', 'Choose “Add to Home Screen” ' + PLUS + ' from the menu.', ''),
       S('دوس «إضافة» فوق على اليمين. الأيقونة هتظهر على شاشتك زي أي تطبيق.', 'Tap “Add” at the top right. The icon appears on your home screen like any app.', '')
     ];
@@ -188,8 +200,8 @@ footer a{color:#0d7db4;text-decoration:none}
   } else if (android) {
     name = ['انت فاتح من كروم على أندرويد','You are in Chrome on Android'];
     steps = [
-      S('دوس على ' + DOTS + ' فوق على يمين كروم (أو زر المشاركة في بعض النسخ).', 'Tap ' + DOTS + ' at the top right of Chrome (or the Share button on some versions).', ''),
-      S('من القائمة اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».', 'From the menu choose “Add to Home screen” or “Install app”.', ''),
+      S('دوس على زر المشاركة ' + SHARE + ' اللي فوق في شريط كروم.', 'Tap the Share button ' + SHARE + ' in Chrome’s top toolbar.', ''),
+      S('اختار «إضافة إلى الشاشة الرئيسية». ولو زر المشاركة مش ظاهر عندك، دوس ' + DOTS + ' فوق على يمين كروم واختار نفس الحاجة من القائمة.', 'Choose “Add to Home screen”. If you don’t see a Share button, tap ' + DOTS + ' at the top right and pick the same option.', ''),
       S('دوس «إضافة» أو «تثبيت». التطبيق هيفتح بعدها من غير شريط المتصفح.', 'Tap “Add” or “Install”. It then opens without the browser bar.', '')
     ];
   } else {
@@ -237,10 +249,23 @@ footer a{color:#0d7db4;text-decoration:none}
     var ok = document.getElementById('tapOk'); ok.style.display = 'block';
   });
   document.getElementById('tapBtn').onclick = function(){
-    if (!deferred) return;
+    if (!deferred) {
+      var st = document.getElementById('steps');
+      if (st) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var hint = document.getElementById('tapHint');
+      if (hint) hint.textContent = 'متصفحك مش بيعرض تثبيت بضغطة واحدة — اتبع الخطوات تحت · No one-tap install in this browser — follow the steps below';
+      return;
+    }
     var d = deferred; deferred = null;
     d.prompt();
     if (d.userChoice && d.userChoice.then) d.userChoice.then(function(c){ if (c && c.outcome === 'accepted') { document.getElementById('tapCard').style.display = 'none'; document.getElementById('tapOk').style.display = 'block'; } });
+  };
+
+  var barBack = document.getElementById('barBack');
+  if (barBack) barBack.onclick = function () {
+    try { localStorage.removeItem('lamaa_inst_hide'); } catch (e) { }
+    barBack.textContent = 'رجع ✓ · Done';
+    setTimeout(function () { location.href = '/'; }, 700);
   };
 
   var copyBtn = document.getElementById('copyBtn');

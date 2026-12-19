@@ -546,3 +546,45 @@ input,select,textarea,button{font-family:inherit}
   .instBar .ibTxt small{font-size:10.5px}
   .instBar .ibX{width:38px;height:38px;font-size:20px}
 }
+
+/* profile chip + menu (mobile-safe) */
+.custPill{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:150px}
+.custPill .custAva{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:13px;
+  cursor:pointer;padding:0;overflow:hidden;flex:0 0 auto}
+.custPill .custAva img{width:100%;height:100%;object-fit:cover;display:block}
+.custPill .custName{font-size:12.5px;font-weight:700;color:#eaf4fb;max-width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:430px){ .custPill .custName{display:none} }
+#custMenu{position:fixed;z-index:75;width:min(280px,calc(100vw - 16px));background:#0b2130;color:#fff;border-radius:16px;
+  padding:12px;box-shadow:0 20px 46px -16px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.12)}
+#custMenu .cmHead{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-width:0}
+#custMenu .cmAva{width:44px;height:44px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.14);display:flex;
+  align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:0 0 auto}
+#custMenu .cmAva img{width:100%;height:100%;object-fit:cover}
+#custMenu .cmWho{display:flex;flex-direction:column;min-width:0;line-height:1.5}
+#custMenu .cmWho b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#custMenu .cmWho small{font-size:11.5px;color:#9fc0cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#custMenu .cmItem{width:100%;text-align:start;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  color:#fff;border-radius:11px;padding:11px 12px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;margin-top:7px}
+#custMenu .cmForm{margin-top:7px}
+#custMenu .cmForm input{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.08);color:#fff;padding:10px;font:inherit;font-size:14px}
+#custMenu .cmRow{display:flex;gap:7px;margin-top:7px}
+#custMenu .cmSave{flex:1;background:linear-gradient(135deg,#17a9e6,#0d7db4);border:0;color:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+#custMenu .cmCancel{flex:0 0 40%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+#custMenu .cmOut{width:100%;background:rgba(255,90,90,.14);border:1px solid rgba(255,120,120,.38);color:#ffd9d9;
+  border-radius:11px;padding:11px 12px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;margin-top:9px}
+#custMenu .cmMsg{margin-top:8px;font-size:12.5px;color:#a9e6c8}
+#custMenu .cmMsg.bad{color:#ffc9c9}
+#custMenu .cmMsg.hide,#custMenu .cmForm.hide{display:none}
+/* header must never overflow: allow wrapping inside the buttons row */
+.top{max-width:100%;box-sizing:border-box}
+.topbtns{max-width:100%;flex-wrap:wrap;row-gap:6px;justify-content:flex-end}
+@media (max-width:430px){ .topbtns{overflow:visible} }
+
+/* compact install button also on phones (never hidden) */
+.topbtns .instTop{display:inline-flex;align-items:center;gap:5px}
+.topbtns .instTop.hide{display:none}
+@media (max-width:560px){
+  .topbtns .instTop{display:inline-flex!important;font-size:11px!important;padding:6px 9px!important}
+}
