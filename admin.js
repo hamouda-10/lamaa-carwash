@@ -19,6 +19,14 @@ const IC={
 const ic=(n)=>`<span class="ic${n==='plus'?' ic-plus':''}">${IC[n]||''}</span>`;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function customerIdentity(name, phone, avatar, masked = false) {
+  const label = String(name || '').trim() || 'العميل';
+  const initial = Array.from(label)[0];
+  const number = String(phone || '').trim();
+  const displayNumber = !masked && /^[+0-9][0-9 ]{5,17}$/.test(number);
+  const src = typeof avatar === 'string' && /^\/api\/admin\/(?:customers\/\d+\/avatar|bookings\/\d+\/customer-avatar)$/.test(avatar) ? avatar : '';
+  return `<span class="customerIdentity"><span class="customerAvatar" aria-hidden="true"><span>${esc(initial)}</span>${src ? `<img src="${esc(src)}" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true">` : ''}</span><span class="customerIdentityText"><b>${esc(label)}</b>${displayNumber ? `<a href="tel:${esc(number.replace(/ /g,''))}" dir="ltr">${esc(number)}</a>` : masked ? '<small class="muted">الرقم مخفي (مفيش صلاحية)</small>' : '<small class="muted">مفيش رقم مسجل</small>'}</span></span>`;
+}
 const num = (n) => Number(n || 0).toLocaleString('ar-EG');
 const DAYS = ['الأحد', 'الاثنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
 const ST = { held: 'مستني دفع', confirmed: 'متأكد', on_the_way: 'في الطريق', in_progress: 'شغال', done: 'خلص', cancelled: 'ملغي', expired: 'منتهي' };
@@ -339,7 +347,7 @@ function bkCard(b, can) {
   const w = (b.addons || []).map(a => a.name).join('، ');
   const nextS = { confirmed: ['on_the_way', 'في الطريق'], on_the_way: ['in_progress', 'ابدأ الغسيل'], in_progress: ['done', 'خلّص'] }[b.status];
   return `<div class="bk" style="border-color:${COL[b.status]}"><div class="h"><b>${t(b.start_at)} · ${d(b.start_at)} <span dir="ltr">#${esc(b.code)}</span></b>${b.branch ? `<span class="chip">${esc((BRANCHES.find((x) => x.id === b.branch) || {}).name || b.branch)}</span>` : ''}<span class="chip" style="background:${COL[b.status]};color:#fff">${ST[b.status]}</span></div>
-  <div>${ic('user')} ${esc(b.customer_name)} · ${b.phone_masked || !b.phone ? '<span class="muted">الرقم مخفي (مفيش صلاحية)</span>' : `<a href="tel:${esc(b.phone)}" dir="ltr">${esc(b.phone)}</a>`}</div><div>${ic('drop')} ${esc(b.service_name)}${w ? ' + ' + esc(w) : ''} · ${ic('car')} ${esc(b.vehicle_name)} ${esc(b.car_model)}${b.car_color ? ' · ' + esc(b.car_color) : ''} ${esc(b.car_plate)}</div>
+  <div>${customerIdentity(b.customer_name, b.phone, b.avatar_url, b.phone_masked)}</div><div>${ic('drop')} ${esc(b.service_name)}${w ? ' + ' + esc(w) : ''} · ${ic('car')} ${esc(b.vehicle_name)} ${esc(b.car_model)}${b.car_color ? ' · ' + esc(b.car_color) : ''} ${esc(b.car_plate)}</div>
   <div>${ic('pin')} ${esc(b.address)} · <a target="_blank" href="https://maps.google.com/?q=${b.lat},${b.lon}">افتح الخريطة</a></div><div>${ic('money')} ${b.price == null ? '<span class="muted">السعر مخفي (مفيش صلاحية)</span>' : `${num(b.price)} جنيه · ${esc(PAY[b.payment_status] || b.payment_status)} (${b.payment_method === 'cod' ? 'كاش' : esc(b.payment_method)})`} · ${ic('user')} ${esc(b.emp_name || 'غير معين')}</div>${b.notes ? `<div class="muted">${ic('note')} ${esc(b.notes)}</div>` : ''}
   <div class="acts">${(b.phone && !b.phone_masked) ? `<button class="btn sm sec" onclick="shareInvoice(${b.id})">واتساب الفاتورة (صورة)</button>` : ''}${nextS ? `<button class="btn sm" onclick="setStatus(${b.id},'${nextS[0]}')">${nextS[1]}</button>` : ''}
   ${can && ['confirmed', 'on_the_way', 'in_progress', 'held'].includes(b.status) ? `<select onchange="assign(${b.id},this.value)"><option value="">تعيين فني…</option>${EMPS.filter(e => e.active).map(e => `<option value="${e.id}" ${e.id === b.employee_id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select><button class="btn sm sec" onclick="resched(${b.id})">تأجيل</button>` : ''}
@@ -644,8 +652,8 @@ const VIEWS = {
       const q = $('#cq').value.trim();
       const r = await api('/api/admin/customers' + (q ? '?q=' + encodeURIComponent(q) : ''));
       const rows = r.customers || [];
-      $('#clist').innerHTML = rows.length ? rows.map((c) => `<div class="bk" style="border-color:${c.active ? '#17a9e6' : '#c0392b'}"><div class="h"><b>${esc(c.name)}</b><span class="chip" style="background:${c.active ? '#17a9e6' : '#c0392b'};color:#fff">${c.active ? 'شغال' : 'موقوف'}</span></div>
-        <div>${esc(c.email)} · <span dir="ltr">${esc(c.phone || '—')}</span></div>
+      $('#clist').innerHTML = rows.length ? rows.map((c) => `<div class="bk" style="border-color:${c.active ? '#17a9e6' : '#c0392b'}"><div class="h">${customerIdentity(c.name,c.phone,c.avatar_url)}<span class="chip" style="background:${c.active ? '#17a9e6' : '#c0392b'};color:#fff">${c.active ? 'شغال' : 'موقوف'}</span></div>
+        <div dir="rtl"><bdi>${esc(c.email)}</bdi></div>
         <div class="muted">${num(c.bookings)} حجز${c.last_booking ? ' · آخر حجز ' + esc(d(c.last_booking)) : ''}${c.last_login_at ? ' · آخر دخول ' + esc(dt(c.last_login_at)) : ''}</div>
         <div class="acts"><button class="btn sm sec" onclick="custView(${c.id})">حجوزاته</button>
         <button class="btn sm ${c.active ? 'red' : ''}" onclick="custToggle(${c.id},${c.active ? 'false' : 'true'})">${c.active ? 'إيقاف' : 'تشغيل'}</button>
@@ -674,8 +682,8 @@ const VIEWS = {
     window.custView = guard(async (id) => {
       const r = await api('/api/admin/customers/' + id);
       const list = (r.bookings || []);
-      $('#pane').innerHTML = `<div class="card"><h2>${esc(r.customer.name)}</h2><div class="muted">${esc(r.customer.email)} · <span dir="ltr">${esc(r.customer.phone || '')}</span></div><button class="btn sec" style="margin-top:8px" onclick="tab='customers';draw()">رجوع</button></div>` +
-        (list.length ? list.map((x) => `<div class="card"><div class="h"><b dir="ltr">#${esc(x.code)}</b><span class="chip">${esc(ST[x.status] || x.status)}</span></div><div>${esc(t(x.start_at))} · ${esc(d(x.start_at))} · ${esc(x.service_name)} · ${esc(x.car_model || '')} ${esc(x.car_plate || '')}</div><div class="muted">${num(x.price)} جنيه · ${esc(x.address || '')}</div></div>`).join('') : '<div class="card muted">مفيش حجوزات على الحساب ده.</div>');
+      $('#pane').innerHTML = `<div class="card"><h2>حجوزات العميل</h2>${customerIdentity(r.customer.name,r.customer.phone,r.customer.avatar_url)}<div class="muted"><bdi>${esc(r.customer.email)}</bdi></div><button class="btn sec" style="margin-top:8px" onclick="tab='customers';draw()">رجوع</button></div>` +
+        (list.length ? list.map((x) => `<div class="card"><div class="h"><b dir="ltr">#${esc(x.code)}</b><span class="chip">${esc(ST[x.status] || x.status)}</span></div><div>${customerIdentity(x.customer_name,r.customer.phone,x.avatar_url)}</div><div>${esc(t(x.start_at))} · ${esc(d(x.start_at))} · ${esc(x.service_name)} · ${esc(x.car_model || '')} ${esc(x.car_plate || '')}</div><div class="muted">${num(x.price)} جنيه · ${esc(x.address || '')}</div></div>`).join('') : '<div class="card muted">مفيش حجوزات على الحساب ده.</div>');
     });
     await load();
   },

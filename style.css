@@ -617,3 +617,11 @@ input,select,textarea,button{font-family:inherit}
 .adminShell .adm .tabs{top:var(--admin-header,0px)}
 .adminShell .vabar{position:relative;z-index:1}
 @media(max-width:650px){.adminShell .adminHeader{grid-template-columns:minmax(0,1fr) 8px max-content}.adminShell .adminHeader #who{grid-column:1/-1}.adminShell .adminHeader .adminInstall{padding-inline:9px;font-size:12px}}
+
+/* Customer identity shown only on pages already allowed to read the record. */
+.customerIdentity{display:inline-flex;align-items:center;gap:9px;max-width:100%;min-width:0;text-align:start;vertical-align:middle}
+.customerAvatar{display:grid;position:relative;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#ede7ff;color:#4c2996;font-size:17px;font-weight:800;border:1px solid #d9c9ff;line-height:1}
+.customerAvatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#ede7ff}
+.customerAvatar img[hidden]{display:none}
+.customerIdentityText{display:flex;flex-direction:column;align-items:flex-start;min-width:0;overflow-wrap:anywhere;line-height:1.5}
+.customerIdentityText a,.customerIdentityText small{font-size:12px}
