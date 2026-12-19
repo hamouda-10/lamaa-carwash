@@ -2934,11 +2934,31 @@ function initMap() {
   map.on('click', e => setPin(e.latlng.lat, e.latlng.lng));
 }
 // ---------- payment ----------
+let payHook = false;
+function hookPayReturn() {
+  if (payHook) return; payHook = true;
+  const reset = () => {
+    const b = document.getElementById('pay');
+    if (!b || !b.disabled) return;
+    b.disabled = false;
+    b.textContent = 'تأكيد الحجز';
+    const code = S.payCode || '';
+    if (code && sessionStorage.getItem('paytry_' + code)) {
+      sessionStorage.removeItem('paytry_' + code);
+      const box = document.getElementById('e5');
+      if (box) box.innerHTML = '<div class="msg err">لم يتم إتمام الدفع. تقدر تحاول تاني، أو تدفع كاش للفني بعد الخدمة.</div>';
+    }
+  };
+  window.addEventListener('pageshow', (ev) => { reset(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reset(); });
+  window.addEventListener('focus', reset);
+}
 async function payScreen(code) {
   const a = $('#app'); BAR.classList.add('hide');
   const phone = sessionStorage.getItem('ph_' + code);
   let b; try { b = await api(`/api/bookings/${code}?phone=${encodeURIComponent(phone || '')}`); } catch (e) { a.innerHTML = `<div class="card"><div class="msg err">${esc(e.message)}</div><a class="btn sec" href="#/" style="margin-top:10px">رجوع للرئيسية</a></div>`; return; }
   if (b.status !== 'held') return trackScreen(code);
+  S.payCode = code; hookPayReturn();
   const end = new Date(b.hold_expires).getTime();
   const pm = C.payment_methods; let sel = 'cod', proof = null;
   a.innerHTML = `<div class="card"><h2>${ic('card')} كمّل الدفع</h2><div class="muted" style="text-align:center">الميعاد محجوزلك لمدة</div><div class="timer" id="tm">--:--</div>
@@ -2974,8 +2994,10 @@ async function payScreen(code) {
   $('#pay').onclick = async () => {
     if (sel === 'online') {
       $('#pay').disabled = true; $('#pay').textContent = 'بنفتح صفحة الدفع…';
+      sessionStorage.setItem('paytry_' + code, '1');
+      setTimeout(() => { const pb = $('#pay'); if (pb && pb.disabled) { pb.disabled = false; pb.textContent = 'تأكيد الحجز'; } }, 20000);
       try { const r = await api('/api/pay/start', { code }); location.href = r.url; return; }
-      catch (e) { err('e5', e.message); $('#pay').disabled = false; $('#pay').textContent = 'تأكيد الحجز'; return; }
+      catch (e) { sessionStorage.removeItem('paytry_' + code); err('e5', e.message); $('#pay').disabled = false; $('#pay').textContent = 'تأكيد الحجز'; return; }
     }
     if (sel === 'instapay') {
       if (!($('#ref')?.value || '').trim()) return err('e5', 'اكتب رقم العملية اللي ظهر بعد التحويل');
@@ -2999,7 +3021,7 @@ async function trackScreen(code) {
   a.innerHTML = `<div class="card"><h2 style="text-align:center">${b.status === 'confirmed' ? 'حجزك اتأكد' : b.status === 'done' ? 'الخدمة خلصت' : 'حجز رقم ' + esc(b.code)}</h2><div style="text-align:center;margin-top:6px"><span class="chip" style="background:${st[1]};color:#fff">${st[0]}</span></div>
   <div class="kv"><span>كود الحجز</span><b dir="ltr">${esc(b.code)}</b></div><div class="kv"><span>الخدمة</span><b>${esc(b.service)}</b></div><div class="kv"><span>العربية</span><b>${esc(b.vehicle)}${b.car_model ? ' · ' + esc(b.car_model) : ''}</b></div>${b.car_plate ? `<div class="kv"><span>رقم اللوحة</span><b dir="ltr">${esc(b.car_plate)}</b></div>` : ''}${b.name ? `<div class="kv"><span>الاسم</span><b>${esc(b.name)}</b></div>` : ''}${b.phone ? `<div class="kv"><span>الموبايل</span><b dir="ltr">${esc(b.phone)}</b></div>` : ''}${(b.addons && b.addons.length) ? `<div class="kv"><span>إضافات</span><b>${b.addons.map((a) => esc(a.name)).join(' + ')}</b></div>` : ''}<div class="kv"><span>الميعاد</span><b>${esc(fmtDate(b.start))} ${esc(fmtTime(b.start))}</b></div><div class="kv"><span>العنوان</span><b style="max-width:60%;text-align:left">${esc(b.address)}</b></div>${(b.lat != null && b.lon != null) ? `<div class="kv"><span>الموقع على الخريطة</span><b><a href="https://maps.google.com/?q=${b.lat},${b.lon}" target="_blank" rel="noopener">${ic('pin')} افتح المكان</a></b></div>` : ''}${empName ? `<div class="kv"><span>الفني</span><b>${esc(empName)}</b></div>` : ''}${b.discount ? `<div class="kv"><span>خصم (${esc(b.coupon)})</span><b style="color:var(--ok)">- ${num(b.discount)} جنيه</b></div>` : ''}<div class="kv"><span>الإجمالي</span><b>${num(b.price)} جنيه</b></div><div class="kv"><span>الدفع</span><b>${esc(payLabel(b))}</b></div></div>
 
-  <div class="card"><div class="msg info">احتفظ بالكود <b dir="ltr">${esc(b.code)}</b> ورقم موبايلك، بيهم تقدر تتابع أو تأجل الحجز.</div><div id="e6"></div>
+  <div class="card">${b.status === 'held' ? `<a class="btn" href="#pay/${esc(b.code)}" style="margin-bottom:8px">كمّل الدفع</a><div class="muted" style="font-size:13px;margin-bottom:8px">لو قفلت صفحة الدفع، تقدر تكمّل من هنا أو تدفع كاش للفني.</div>` : ''}<div class="msg info">احتفظ بالكود <b dir="ltr">${esc(b.code)}</b> ورقم موبايلك، بيهم تقدر تتابع أو تأجل الحجز.</div><div id="e6"></div>
   ${canAct ? `<button class="btn sec" id="rs" style="margin-bottom:8px">${ic('swap')} تأجيل الحجز</button><button class="btn red" id="cx">إلغاء الحجز</button>` : ''}
   ${b.status === 'done' && !b.rating ? `<button class="btn" id="rate" style="margin-top:8px">${ic('star')} قيّم الخدمة</button>` : ''}
   ${b.rating ? `<div class="msg ok">شكراً على تقييمك: ${'★'.repeat(b.rating)}</div>` : ''}
