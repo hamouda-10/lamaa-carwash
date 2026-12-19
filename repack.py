@@ -35,6 +35,33 @@ MIME = {
 SKIP = {"_worker.js"}
 
 
+def bump_versions(site):
+    """Content-hash the ?v= query on js/css links so a deploy can never ship new
+    markup against a stale cached bundle (or vice versa)."""
+    import hashlib
+    changed = []
+    pat = re.compile(r'((?:src|href)="[^"]*?\.(?:js|css))\?v=([0-9A-Za-z]+)')
+    for name in ("index.html", "admin.html"):
+        path = os.path.join(site, name)
+        if not os.path.exists(path):
+            continue
+        html = open(path, encoding="utf-8").read()
+
+        def repl(m):
+            asset = m.group(1).split('"', 1)[1].lstrip("/")
+            full = os.path.join(site, asset)
+            if not os.path.exists(full):
+                return m.group(0)
+            h = hashlib.sha256(open(full, "rb").read()).hexdigest()[:10]
+            return m.group(1) + "?v=" + h
+
+        out = pat.sub(repl, html)
+        if out != html:
+            open(path, "w", encoding="utf-8").write(out)
+            changed.append(name)
+    return changed
+
+
 def entries(site):
     out = {}
     for root, _dirs, files in os.walk(site):
@@ -69,6 +96,9 @@ def main():
     old = src[start:end + 3]
     old_keys = set(re.findall(r'^\s*"([^"]+)":', old, re.M))
 
+    bumped = bump_versions(site)
+    if bumped:
+        print("version bump:", ", ".join(bumped))
     files = entries(site)
     lines = ["var STATIC = {"]
     for rel in sorted(files):
