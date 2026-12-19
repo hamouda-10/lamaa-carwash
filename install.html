@@ -6,11 +6,12 @@
 <title>ثبّت التطبيق | Install the app — لمعة مدينتي</title>
 <meta name="theme-color" content="#07202e">
 <link rel="icon" href="/img/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/vendor/fonts/cairo.css">
 <style>
 :root{--bg:#07202e;--deep:#0b2c3d;--accent:#0d7db4;--accent2:#17a9e6;--ink:#12262f;--muted:#5f7373;--line:#e3ecef}
 *{box-sizing:border-box}
 html,body{margin:0;max-width:100%;overflow-x:hidden}
-body{background:linear-gradient(180deg,#07202e 0,#0b2c3d 200px,#f2f7f8 200px);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);line-height:1.8;-webkit-text-size-adjust:100%}
+body{background:linear-gradient(180deg,#07202e 0,#0b2c3d 200px,#f2f7f8 200px);font-family:'Cairo','IBM Plex Sans Arabic',system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.8;-webkit-text-size-adjust:100%}
 header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;color:#fff}
 header .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
 header .brand svg{width:26px;height:26px;flex:0 0 auto}
@@ -39,6 +40,20 @@ h2 .en{display:block;font-size:12.5px;color:var(--muted);font-weight:600;directi
 footer{text-align:center;color:#7d9298;font-size:12px;padding:6px 16px calc(24px + env(safe-area-inset-bottom))}
 footer a{color:#0d7db4;text-decoration:none}
 @media(max-width:360px){.where .ar{font-size:15px}.step{font-size:14px}}
+.alt{margin-top:12px;border:1px solid #e3ecef;border-radius:12px;padding:0 12px;background:#f7fbfc}
+.alt summary{cursor:pointer;padding:11px 0;font-size:13.5px;font-weight:800;color:#0d7db4;list-style:none}
+.alt summary::-webkit-details-marker{display:none}
+.alt summary:before{content:"＋";display:inline-block;margin-inline-end:7px;font-weight:800}
+.alt[open] summary:before{content:"－"}
+.alt p{font-size:13px;color:#2b3d45;line-height:1.8;margin:0 0 10px}
+.alt p.en{direction:ltr;text-align:right;color:#5f7373;font-size:12.5px}
+@media(max-height:480px){
+  header{padding:12px 16px 10px}
+  header .brand{font-size:17px}
+  header p{font-size:12px}
+  main{padding-bottom:18px}
+  .card{padding:13px;margin-bottom:9px}
+}
 </style>
 </head>
 <body>
@@ -69,6 +84,11 @@ footer a{color:#0d7db4;text-decoration:none}
   <div class="card">
     <h2>الخطوات<span class="en">Steps</span></h2>
     <div id="steps"></div>
+    <details class="alt" id="altShare" style="display:none">
+      <summary>مش لاقي زر المشاركة؟ · Can’t find the Share button?</summary>
+      <p>على نسخ آيفون الجديدة زر المشاركة ممكن يبقى في مكان تاني: جوه قائمة «⋯» فوق على يمين شريط العنوان، أو على شريط العنوان نفسه (خصوصاً لو الموبايل بالعرض). الطريق البديل: دوس «⋯» ← «مشاركة» ← «إضافة إلى الشاشة الرئيسية».</p>
+      <p class="en">On newer iOS the Share button may live elsewhere: inside the “⋯” menu at the top right of the address bar, or on the address bar itself (especially in landscape). Alternative path: tap “⋯” → “Share” → “Add to Home Screen”.</p>
+    </details>
     <div class="note" id="noTap" style="display:none">
       الآيفون مفيهوش تثبيت بضغطة واحدة لأن آبل مش بتسمح بكده في سفاري. الخطوات اللي فوق بتاخد ١٠ ثواني وخلاص.
       <span class="en">iPhone has no one-tap install because Apple does not allow it in Safari. The steps above take 10 seconds.</span>
@@ -186,7 +206,7 @@ footer a{color:#0d7db4;text-decoration:none}
   }).join('');
 
   var noTap = document.getElementById('noTap');
-  if (iOS) noTap.style.display = 'block';
+  if (iOS) { noTap.style.display = 'block'; var alt = document.getElementById('altShare'); if (alt) alt.style.display = 'block'; }
 
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; document.getElementById('tapCard').style.display = 'block'; });

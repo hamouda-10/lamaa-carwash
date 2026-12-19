@@ -2436,16 +2436,47 @@ function paintCustPill() {
     if (!box) return;
     const old = document.querySelector('#custPill');
     if (old) old.remove();
+    const om = document.querySelector('#custMenu'); if (om) om.remove();
     if (!CUST) return;
+    const nm = (CUST.name || '').trim();
+    const initial = nm ? nm.charAt(0) : '؟';
     const s = document.createElement('span');
     s.id = 'custPill';
-    s.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:14px;opacity:.9';
-    s.innerHTML = '<span>' + esc(CUST.name || '') + '</span><a href="#" id="custOut" style="text-decoration:underline">خروج</a>';
+    s.className = 'custPill';
+    s.innerHTML = '<button type="button" class="custAva" id="custAva" aria-label="حسابي">' + esc(initial) + '</button>' +
+      '<span class="custName">' + esc(nm) + '</span>' +
+      '<a href="#" class="custOut" id="custOut">خروج</a>';
     box.appendChild(s);
-    s.querySelector('#custOut').onclick = async (e) => {
-      e.preventDefault();
+
+    const logout = async (e) => {
+      if (e) e.preventDefault();
+      const m = document.querySelector('#custMenu'); if (m) m.remove();
       try { await api('/api/customer/logout', {}); } catch (err) { }
       CUST = null; CUST_BOOKINGS = []; paintCustPill(); render();
+    };
+    s.querySelector('#custOut').onclick = logout;
+
+    s.querySelector('#custAva').onclick = (e) => {
+      e.stopPropagation();
+      const ex = document.querySelector('#custMenu');
+      if (ex) { ex.remove(); return; }
+      const r = e.currentTarget.getBoundingClientRect();
+      const m = document.createElement('div');
+      m.id = 'custMenu';
+      m.innerHTML = '<b>' + esc(nm || 'حسابي') + '</b>' +
+        '<button type="button" id="custMenuOut">تسجيل الخروج</button>';
+      document.body.appendChild(m);
+      const top = Math.round(r.bottom + 8);
+      m.style.top = top + 'px';
+      const mw = m.getBoundingClientRect().width || 180;
+      const left = Math.min(Math.max(10, Math.round(r.left)), Math.max(10, Math.round(window.innerWidth - mw - 10)));
+      m.style.left = left + 'px';
+      m.querySelector('#custMenuOut').onclick = logout;
+      setTimeout(() => {
+        document.addEventListener('click', function close(ev) {
+          if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', close); }
+        });
+      }, 0);
     };
   } catch (e) { }
 }
