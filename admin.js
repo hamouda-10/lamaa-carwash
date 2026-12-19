@@ -144,6 +144,7 @@ function buildTabs() {
   if (has('users.manage')) tabs.push(['customers', 'حسابات العملاء']);
   if (has('settings.manage')) tabs.push(['branches', 'الفروع']);
   if (has('settings.manage')) tabs.push(['settings', 'الإعدادات']);
+  if (has('bookings.view') || has('settings.manage')) tabs.push(['payments', 'المدفوعات']);
   if (has('audit.view') || has('settings.manage') || has('users.manage')) tabs.push(['log', 'سجل الحركات']);
   tabs.push(['account', 'حسابي']);
   return tabs;
@@ -584,6 +585,55 @@ const VIEWS = {
     <h3 style="margin-top:16px">الأدوار <button class="btn sm" onclick="newRole()">${ic('plus')} دور جديد</button></h3>
     <div class="muted" style="margin-bottom:8px">الدور هو اللي بيحدد الشاشات والصلاحيات. لو عدّلت صلاحيات دور، بتتطبق فورًا على كل الناس اللي عليه، حتى اللي فاتحين اللوحة دلوقتي.</div>
     ${roleCards}`;
+  },
+  async payments() {
+    const pane = $('#pane');
+    const FLAGS = { paid_not_recorded: 'مدفوع في البوابة ومش متسجل', recorded_not_paid: 'متسجل مدفوع والبوابة مش مؤكدة', amount_mismatch: 'المبلغ مختلف', no_booking: 'مفيش حجز بالكود ده' };
+    const BSTAT = { unpaid: 'غير مدفوع', paid: 'مدفوع', pending: 'قيد الانتظار', refunded: 'مسترد', failed: 'فشل' };
+    const bst = (v) => (v ? (BSTAT[v] || v) : '—');
+    pane.innerHTML = `<div class="card"><h2>المدفوعات والتسوية</h2>
+      <div class="muted" style="margin-bottom:8px">كل عمليات الدفع اللي وصلت من بوابة الدفع، ومقارنتها بحالة الحجز. «مطابق» معناه إن البوابة والحجز متفقين.</div>
+      <div id="psum" class="muted">جاري التحميل…</div>
+      <div class="row" style="gap:8px;margin:10px 0"><button class="btn sm sec" id="pall">الكل</button><button class="btn sm sec" id="pflag">محتاج مراجعة</button><button class="btn sm sec" id="ptest">تجريبي</button><button class="btn sm sec" id="plive">حقيقي</button></div>
+      <div id="plist"></div></div>`;
+    let ALL = [];
+    const draw = (mode) => {
+      const rows = ALL.filter((p) => mode === 'flag' ? !!p.flag : mode === 'test' ? p.mode === 'test' : mode === 'live' ? p.mode !== 'test' : true);
+      $('#plist').innerHTML = rows.length ? rows.map((p) => {
+        const egp = (Number(p.amount_cents) / 100).toFixed(2);
+        const ok = !p.flag;
+        return `<div class="bk" style="border-color:${ok ? '#17a9e6' : '#c0392b'}">
+          <div class="h"><b dir="ltr">${esc(p.code)}</b><span class="chip" style="background:${ok ? '#12864a' : '#c0392b'};color:#fff">${ok ? 'مطابق' : esc(FLAGS[p.flag] || p.flag)}</span></div>
+          <div><b>${esc(egp)} ج.م</b> · ${esc(p.status || '—')}${p.mode ? ' · ' + esc(p.mode === 'test' ? 'تجريبي' : 'حقيقي') : ''}${p.txn_id ? ' · <span dir="ltr">' + esc(String(p.txn_id)) + '</span>' : ''}</div>
+          <div class="muted">${p.customer_name ? esc(p.customer_name) + ' · ' : ''}${p.at ? esc(dt(p.at)) : ''}${p.start_at ? ' · الميعاد ' + esc(dt(p.start_at)) : ''}</div>
+          <div class="muted">حالة الحجز: ${esc(bst(p.booking_status))}${p.booking_price != null ? ' · سعر الحجز ' + num(p.booking_price) + ' ج.م' : ''}</div>
+          ${p.booking_code && p.status === 'paid' && p.booking_status !== 'paid' ? `<div class="acts"><button class="btn sm" onclick="payMark('${esc(p.code)}')">علّم الحجز مدفوع</button></div>` : ''}
+        </div>`;
+      }).join('') : '<div class="card muted">مفيش عمليات في الفلتر ده.</div>';
+    };
+    const load = async () => {
+      try {
+        const r = await api('/api/admin/payments');
+        ALL = r.payments || [];
+        const sm = r.summary || {};
+        $('#psum').innerHTML = `إجمالي ${num(sm.total || 0)} عملية · مدفوع ${num(sm.paid || 0)} · تجريبي ${num(sm.test || 0)} · محتاج مراجعة ${num(sm.flagged || 0)}`;
+        draw('all');
+      } catch (e) { $('#psum').innerHTML = '<span style="color:#c0392b">' + esc(e.message) + '</span>'; }
+    };
+    window.payMark = async (code) => {
+      try {
+        const p = ALL.find((x) => x.code === code);
+        if (!p || !p.booking_id) return alert('مفيش حجز مرتبط بالعملية دي.');
+        if (!confirm('تعليم الحجز ' + (p.booking_code || '') + ' إنه مدفوع؟')) return;
+        await api('/api/admin/bookings/' + p.booking_id, { payment_status: 'paid' }, 'PATCH');
+        await load();
+      } catch (e) { alert(e.message); }
+    };
+    $('#pall').onclick = () => draw('all');
+    $('#pflag').onclick = () => draw('flag');
+    $('#ptest').onclick = () => draw('test');
+    $('#plive').onclick = () => draw('live');
+    load();
   },
   async customers() {
     const pane = $('#pane');
