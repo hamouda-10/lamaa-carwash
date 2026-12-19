@@ -1,0 +1,15 @@
+{
+  "name": "لوحة تحكم لمعة مدينتي",
+  "short_name": "لوحة لمعة",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#091423",
+  "theme_color": "#091423",
+  "icons": [
+    { "src": "/img/admin-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
