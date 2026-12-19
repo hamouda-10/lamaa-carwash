@@ -527,3 +527,22 @@ input,select,textarea,button{font-family:inherit}
   h2{font-size:18px;line-height:1.45}
   .card p,.card li,.muted{font-size:14.6px}
 }
+
+/* header install button (desktop one-tap) */
+.topbtns .instTop{background:linear-gradient(135deg,#17a9e6,#0d7db4);border-color:rgba(255,255,255,.35);color:#fff;font-weight:800}
+.topbtns .instTop.hide{display:none}
+@media (max-width:560px){.topbtns .instTop{display:none!important}}
+
+/* install bar: link + close button (phones) */
+.instBar .ibLink{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto;text-decoration:none;color:#fff}
+.instBar .ibX{flex:0 0 auto;width:40px;height:40px;margin-inline-start:4px;border-radius:50%;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.14);color:#fff;font-size:21px;line-height:1;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.instBar .ibX:active{background:rgba(255,255,255,.26)}
+.instBar .ibChev{display:none}
+
+@media (max-width:430px){
+  .instBar{padding:7px 8px 7px 10px;gap:6px}
+  .instBar .ibTxt b{font-size:12.5px}
+  .instBar .ibTxt small{font-size:10.5px}
+  .instBar .ibX{width:38px;height:38px;font-size:20px}
+}

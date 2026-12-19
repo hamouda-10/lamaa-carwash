@@ -3321,6 +3321,11 @@ boot();
   var where = document.getElementById('instWhere');
   var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   if (standalone) { bar.classList.add('hide'); return; }
+  var HIDE_KEY = 'lamaa_inst_hide';
+  var REAPPEAR_MS = 14 * 864e5;
+  var hiddenAt = 0;
+  try { hiddenAt = Number(localStorage.getItem(HIDE_KEY) || 0) || 0; } catch (e) { }
+  if (hiddenAt && (Date.now() - hiddenAt) < REAPPEAR_MS) { bar.classList.add('hide'); return; }
 
   var ua = navigator.userAgent || '';
   var plat = navigator.platform || '';
@@ -3349,19 +3354,40 @@ boot();
   else if (samsung) { ar = 'انت فاتح من سامسونج إنترنت على أندرويد'; en = 'You are in Samsung Internet on Android'; }
   else if (android) { ar = 'انت فاتح من كروم على أندرويد'; en = 'You are in Chrome on Android'; }
   else { ar = 'انت فاتح من متصفح على الكمبيوتر'; en = 'You are in a desktop browser'; }
-  if (where) where.textContent = ar + ' · ' + en;
+  if (where) where.textContent = ar + ' · ' + en.replace(/^You are in /, '').replace(/^You are /, '');
 
   var deferred = null;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
-  window.addEventListener('appinstalled', function () { bar.classList.add('hide'); deferred = null; });
-
-  // The bar never goes away by dismissal: it stays until the site is installed.
-  bar.addEventListener('click', function (e) {
-    if (!deferred) return; // no native prompt (iOS): let the link open /install
-    e.preventDefault();
+  var topBtn = document.getElementById('instBtnTop');
+  function runPrompt() {
+    if (!deferred) return false;
     var d = deferred; deferred = null;
     d.prompt();
-    if (d.userChoice && d.userChoice.then) d.userChoice.then(function (c) { if (c && c.outcome === 'accepted') bar.classList.add('hide'); });
+    if (d.userChoice && d.userChoice.then) d.userChoice.then(function (c) {
+      if (c && c.outcome === 'accepted') { bar.classList.add('hide'); if (topBtn) topBtn.classList.add('hide'); }
+    });
+    return true;
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    if (topBtn) topBtn.classList.remove('hide');
+  });
+  window.addEventListener('appinstalled', function () {
+    bar.classList.add('hide'); deferred = null;
+    if (topBtn) topBtn.classList.add('hide');
+  });
+  if (topBtn) topBtn.addEventListener('click', function () { runPrompt(); });
+
+  // The bar never goes away by dismissal: it stays until the site is installed.
+  var link = bar.querySelector('.ibLink');
+  if (link) link.addEventListener('click', function (e) {
+    if (!runPrompt()) return; // no native prompt (iOS/Safari): let the link open /install
+    e.preventDefault();
+  });
+  var xBtn = document.getElementById('instX');
+  if (xBtn) xBtn.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    try { localStorage.setItem(HIDE_KEY, String(Date.now())); } catch (err) { }
+    bar.classList.add('hide');
   });
   bar.classList.remove('hide');
 })();

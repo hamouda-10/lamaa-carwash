@@ -78,6 +78,7 @@ footer a{color:#0d7db4;text-decoration:none}
 
   <div class="card" id="tapCard" style="display:none">
     <button class="btn" id="tapBtn" type="button">ثبّت التطبيق دلوقتي · Install now</button>
+    <p class="fine" id="tapHint" style="margin-top:8px;text-align:center">لو الزرار مش شغال، استخدم خطوات المتصفح تحت.<span class="en">If the button does nothing, use the browser steps below.</span></p>
     <div class="ok" id="tapOk">تم التثبيت. هتلاقي الأيقونة على شاشتك.<span class="en">Installed. The icon is on your home screen.</span></div>
   </div>
 
@@ -187,16 +188,37 @@ footer a{color:#0d7db4;text-decoration:none}
   } else if (android) {
     name = ['انت فاتح من كروم على أندرويد','You are in Chrome on Android'];
     steps = [
-      S('دوس على ' + DOTS + ' فوق على يمين كروم.', 'Tap ' + DOTS + ' at the top right of Chrome.', ''),
-      S('اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'Choose “Install app” or “Add to Home screen”.', ''),
-      S('دوس «تثبيت». التطبيق هيفتح بعدها من غير شريط المتصفح.', 'Tap “Install”. It then opens without the browser bar.', '')
+      S('دوس على ' + DOTS + ' فوق على يمين كروم (أو زر المشاركة في بعض النسخ).', 'Tap ' + DOTS + ' at the top right of Chrome (or the Share button on some versions).', ''),
+      S('من القائمة اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».', 'From the menu choose “Add to Home screen” or “Install app”.', ''),
+      S('دوس «إضافة» أو «تثبيت». التطبيق هيفتح بعدها من غير شريط المتصفح.', 'Tap “Add” or “Install”. It then opens without the browser bar.', '')
     ];
   } else {
-    name = ['انت فاتح من متصفح على الكمبيوتر','You are in a desktop browser'];
-    steps = [
-      S('أسهل طريقة: افتح الموقع من موبايلك ' + PHONE + ' وكمّل الخطوات هناك.', 'Easiest: open the site on your phone ' + PHONE + ' and follow the steps there.', ''),
-      S('أو دوس ' + COPY + ' «انسخ اللينك» تحت وابعته لنفسك على واتساب.', 'Or tap ' + COPY + ' “Copy link” below and send it to yourself on WhatsApp.', '')
-    ];
+    var mac = /Mac/i.test(plat || '') || /Macintosh/i.test(ua);
+    var chrome = /Chrome\//i.test(ua) && !/Edg\//i.test(ua) && !/OPR\//i.test(ua);
+    var edge = /Edg\//i.test(ua);
+    var firefox = /Firefox\//i.test(ua);
+    if (mac && /Safari/i.test(ua) && !chrome && !edge && !firefox) {
+      name = ['انت فاتح من سفاري على ماك','You are in Safari on Mac'];
+      steps = [
+        S('من قائمة «File» فوق اختار «Add to Dock».', 'From the File menu at the top choose “Add to Dock”.', ''),
+        S('دوس «Add». الأيقونة هتظهر في الـDock وتفتح زي أي تطبيق.', 'Click “Add”. The icon appears in your Dock and opens like an app.', ''),
+        S('لو «Add to Dock» مش موجودة، معناها نسخة الماك قديمة — حدّث الماك أو استخدم كروم.', 'If “Add to Dock” is missing, your macOS is older — update it or use Chrome.', '')
+      ];
+    } else if (chrome || edge) {
+      name = ['انت فاتح من ' + (edge ? 'إيدج' : 'كروم') + ' على الكمبيوتر', 'You are in ' + (edge ? 'Edge' : 'Chrome') + ' on desktop'];
+      steps = [
+        S('دوس زرار «ثبّت التطبيق» فوق في الصفحة (أو تحت في الشريط) — بيفتح نافذة التثبيت الرسمية.', 'Click the “Install app” button on the page (or in the bar below) — it opens the official install dialog.', ''),
+        S('لو الزرار مش ظاهر: دوس ' + DOTS + ' فوق على يمين المتصفح ← «Cast, save and share» (أو «Apps») ← «Install page as app».', 'If the button is not shown: tap ' + DOTS + ' at the top right → “Cast, save and share” (or “Apps”) → “Install page as app”.', ''),
+        S('أو دوس أيقونة التثبيت الصغيرة في شريط العنوان (شكل شاشة عليها سهم).', 'Or click the small install icon in the address bar (a screen with an arrow).', '')
+      ];
+    } else {
+      name = ['انت فاتح من متصفح مش بيدعم التثبيت','Your browser does not support installing'];
+      steps = [
+        S('فايرفوكس وسفاري على الويندوز مش بيثبّتوا مواقع. افتح نفس اللينك في كروم أو إيدج على الكمبيوتر.', 'Firefox and Safari on Windows cannot install sites. Open the same link in Chrome or Edge on desktop.', ''),
+        S('أو افتح الموقع من موبايلك ' + PHONE + ' وكمّل الخطوات هناك.', 'Or open the site on your phone ' + PHONE + ' and follow the steps there.', ''),
+        S('أو دوس ' + COPY + ' «انسخ اللينك» تحت وابعته لنفسك.', 'Or tap ' + COPY + ' “Copy link” below and send it to yourself.', '')
+      ];
+    }
   }
 
   document.getElementById('whereAr').textContent = name[0];
