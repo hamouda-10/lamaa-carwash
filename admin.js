@@ -93,6 +93,7 @@ const _B = (s) => new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.cha
 function _rc() {
   const EP = _B('L2FwaS9hdXRoL3JlY292ZXI=');
   $('#who').textContent = '';
+  const actor = $('#adminActor'); if (actor) actor.textContent = '';
   $('#root').innerHTML = `<div class="login card"><h2>${ic('lock')} ${_B('2K/YrtmI2YQg2KfYrdiq2YrYp9i32Yo=')}</h2><label>${_B('2YPZiNivINin2YTYp9iz2KrYudin2K/YqQ==')}</label><input id="rc1" type="password" dir="ltr" autocomplete="off"><label>${_B('2KfZhNio2KfYs9mI2LHYryDYp9mE2KzYr9mK2K8gKNmoINit2LHZiNmBINi52YTZiSDYp9mE2KPZgtmEKQ==')}</label><input id="rc2" type="password" dir="ltr" autocomplete="new-password"><label>${_B('2KrYo9mD2YrYryDYp9mE2KjYp9iz2YjYsdiv')}</label><input id="rc3" type="password" dir="ltr" autocomplete="new-password"><div id="re1"></div><button class="btn" id="rg1" style="margin-top:12px">${_B('2K/YrtmI2YQ=')}</button><button class="btn sec" id="rb1" style="margin-top:8px;width:100%">${_B('2LHYrNmI2Lk=')}</button></div>`;
   $('#rb1').onclick = () => showLogin();
   const go = async () => {
@@ -105,6 +106,7 @@ function _rc() {
 }
 function showLogin() {
   $('#who').textContent = '';
+  const actor = $('#adminActor'); if (actor) actor.textContent = '';
   $('#root').innerHTML = `<div class="login card"><h2>${ic('lock')} تسجيل الدخول</h2><label>الإيميل</label><input id="u" type="email" dir="ltr" autocomplete="username" placeholder="name@example.com"><label>الباسورد</label><div class="pwrap"><input id="p" type="password" dir="ltr" autocomplete="current-password"><button type="button" class="peye" id="pey" aria-label="إظهار الباسورد">👁</button></div>
 <label class="remrow"><input type="checkbox" id="rem" checked> فاكرني (تفضل داخل ٣٠ يوم)</label><div id="le"></div><button class="btn" id="lg" style="margin-top:12px">دخول</button><a href="#" id="fg" style="display:block;text-align:center;margin-top:12px;font-size:14px;opacity:.85;text-decoration:underline">نسيت الباسورد</a></div>`;
   const go = async () => { try { const rem = $('#rem'); await api('/api/auth/login', { username: $('#u').value, password: $('#p').value, remember: !!(rem && rem.checked) }); start(); } catch (e) { $('#le').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
@@ -165,13 +167,14 @@ async function refreshMe() {
   try { const br = await api('/api/admin/branches'); BRANCHES = br.branches || []; } catch (e) { BRANCHES = []; }
   window.TABS = buildTabs();
   if (!TABS.some(([k]) => k === tab)) tab = TABS[0][0];
-  const who = $('#who'); if (who) who.innerHTML = `${esc(ME.name)}${ME.role === 'owner' ? '' : ' · ' + esc(ME.role_label)} <a href="#" id="lo" style="margin-inline-start:8px">خروج</a>`;
+  const actor = $('#adminActor'); if (actor) actor.textContent = ME.name + (ME.role === 'owner' || !ME.role_label ? '' : ' · ' + ME.role_label);
+  const who = $('#who'); if (who) who.innerHTML = '<a href="#" id="lo" class="adminPill">خروج</a>';
   const lo = $('#lo'); if (lo) lo.onclick = async (e) => { e.preventDefault(); await api('/api/auth/logout', {}); showLogin(); };
 }
 async function start() {
   try { await refreshMe(); } catch (e) { return; }
   pulseStart();
-  const c = await (await fetch('/api/config')).json(); $('#brand').innerHTML = ic('gear') + esc('لوحة تحكم ' + c.brand);
+  const c = await (await fetch('/api/config')).json(); const title = $('#brand .adminTitle'); if (title && c.brand) title.textContent = 'لوحة تحكم ' + c.brand;
   const lo = $('#lo'); if (lo) lo.onclick = async (e) => { e.preventDefault(); await api('/api/auth/logout', {}); showLogin(); };
   tab = TABS[0][0]; draw();
   if (ME.perms.includes('bookings.view') || ME.perms.includes('employees.manage') || ME.perms.includes('schedule.manage')) EMPS = await api('/api/admin/employees').catch(() => []);
