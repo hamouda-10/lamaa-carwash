@@ -2467,12 +2467,17 @@ function eyeify(root) {
     wrap.appendChild(b);
   });
 }
+const G_SVG = '<svg class="gico" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+function googleBlock() {
+  return `<a class="gbtn" href="/api/customer/google/start" rel="nofollow">${G_SVG}<span>المتابعة بحساب جوجل</span></a><div class="ordiv"><i></i><span>أو</span><i></i></div>`;
+}
 function authScreen(a) {
   const mode = (S.authMode = S.authMode || 'signup');
   const tabBtn = (m, l) => `<button type="button" class="btn ${mode === m ? '' : 'sec'} sm" data-auth="${m}">${l}</button>`;
   a.innerHTML = `<div class="card"><h2>${ic('user')} حسابك عندنا</h2>
   <div class="muted" style="margin-bottom:10px">الحجز بقى بحساب: تعمل حساب مرة واحدة، وكل حجوزاتك تبقى محفوظة تحت اسمك وتقدر تتابعها في أي وقت.</div>
   <div class="row" style="gap:8px;margin-bottom:12px">${tabBtn('signup', 'حساب جديد')}${tabBtn('login', 'عندي حساب')}</div>
+  ${GOOGLE_ID ? googleBlock() : ''}
   ${mode === 'signup' ? `
     <label>الاسم</label><input id="au_n" autocomplete="name" value="${esc(S.name || '')}">
     <label>الإيميل</label><input id="au_e" dir="ltr" inputmode="email" autocomplete="username" placeholder="name@example.com">
@@ -2488,11 +2493,11 @@ function authScreen(a) {
     <div id="au_err"></div>
     <button class="btn" id="au_go" style="margin-top:12px">دخول</button>
     <div style="text-align:center;margin-top:10px"><a href="#" id="au_forgot" style="font-size:14px">نسيت الباسورد؟</a></div>`}
-  ${GOOGLE_ID ? `<div id="gbtn" style="margin-top:12px;display:flex;justify-content:center"></div><div class="muted" style="text-align:center;font-size:13px">أو</div>` : ''}
   <div class="muted" style="margin-top:12px;font-size:13px">عندك حجز وعايز تتابعه من غير حساب؟ <a href="#track">تابع حجزك بالكود أو الموبايل</a></div></div>`;
   bar(false, '', '', false);
   a.querySelectorAll('[data-auth]').forEach((b) => { b.onclick = () => { S.authMode = b.dataset.auth; render(); }; });
   const err2 = (m) => { const el = a.querySelector('#au_err'); if (el) el.innerHTML = `<div class="msg err">${esc(m)}</div>`; };
+  try { const ge = new URLSearchParams(location.search).get('gerr'); if (ge) { const el = a.querySelector('#au_err'); if (el) el.innerHTML = `<div class="msg err">مش قدرنا نكمل الدخول بجوجل (${esc(ge)}). جرّب تاني.</div>`; history.replaceState(null, '', location.pathname); } } catch (e) { }
   const remember = () => { const c = a.querySelector('#au_rem'); return c ? c.checked : true; };
   a.querySelector('#au_go').onclick = async () => {
     const email = a.querySelector('#au_e').value.trim(), pw = a.querySelector('#au_w').value;
@@ -2531,7 +2536,6 @@ function authScreen(a) {
   };
   if (S.authEmail) { const em3 = a.querySelector('#au_e'); if (em3) em3.value = S.authEmail; }
   eyeify(a);
-  if (GOOGLE_ID) initGoogle(a);
 }
 function initGoogle(a) {
   const start = () => {
@@ -2544,7 +2548,7 @@ function initGoogle(a) {
         } catch (e) { const el = a.querySelector('#au_err'); if (el) el.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
       } });
       const host = a.querySelector('#gbtn');
-      if (host) google.accounts.id.renderButton(host, { theme: 'outline', size: 'large', text: 'continue_with', locale: 'ar' });
+      if (host) { const w = Math.round(host.getBoundingClientRect().width || 0) || Math.min(420, (window.innerWidth || 360) - 60); google.accounts.id.renderButton(host, { theme: 'outline', size: 'large', text: 'continue_with', locale: 'ar', width: w }); }
     } catch (e) { }
   };
   if (window.google && google.accounts) return start();

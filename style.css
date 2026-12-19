@@ -447,3 +447,20 @@ h3 .ic-plus{width:1.35em;height:1.35em}
 /* QA fix: admin desktop header — the brand and the owner name no longer overlap */
 .top .brandlink{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 #who{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+
+/* ---------- Google sign-in ---------- */
+.gauth{position:relative;margin:2px 0 0}
+.gbtn{
+  text-decoration:none;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:16px;
+  padding:15px 20px;font:inherit;font-size:16.5px;font-weight:700;letter-spacing:.2px;
+  box-shadow:0 1px 2px rgba(60,64,67,.2),0 1px 3px 1px rgba(60,64,67,.08);
+  transition:background .15s,box-shadow .15s,transform .12s;cursor:pointer;
+}
+.gbtn .gico{flex:0 0 auto;width:20px;height:20px;display:block}
+.gauth:hover .gbtn{background:#f8faff;box-shadow:0 1px 3px rgba(60,64,67,.3),0 2px 6px 2px rgba(60,64,67,.1)}
+.gauth:active .gbtn{background:#f1f3f4;transform:translateY(1px)}
+.gslot{position:absolute;inset:0;opacity:0;overflow:hidden;border-radius:16px}
+.gslot>div,.gslot iframe{width:100%!important;height:100%!important}
+.ordiv{display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:var(--mut);font-size:13px}
+.ordiv i{flex:1;height:1px;background:var(--ln)}
