@@ -97,8 +97,10 @@ function _rc() {
 }
 function showLogin() {
   $('#who').textContent = '';
-  $('#root').innerHTML = `<div class="login card"><h2>${ic('lock')} تسجيل الدخول</h2><label>الإيميل</label><input id="u" type="email" dir="ltr" autocomplete="username" placeholder="name@example.com"><label>الباسورد</label><input id="p" type="password" dir="ltr" autocomplete="current-password"><div id="le"></div><button class="btn" id="lg" style="margin-top:12px">دخول</button><a href="#" id="fg" style="display:block;text-align:center;margin-top:12px;font-size:14px;opacity:.85;text-decoration:underline">نسيت الباسورد</a></div>`;
-  const go = async () => { try { await api('/api/auth/login', { username: $('#u').value, password: $('#p').value }); start(); } catch (e) { $('#le').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
+  $('#root').innerHTML = `<div class="login card"><h2>${ic('lock')} تسجيل الدخول</h2><label>الإيميل</label><input id="u" type="email" dir="ltr" autocomplete="username" placeholder="name@example.com"><label>الباسورد</label><div class="pwrap"><input id="p" type="password" dir="ltr" autocomplete="current-password"><button type="button" class="peye" id="pey" aria-label="إظهار الباسورد">👁</button></div>
+<label class="remrow"><input type="checkbox" id="rem" checked> فاكرني (تفضل داخل ٣٠ يوم)</label><div id="le"></div><button class="btn" id="lg" style="margin-top:12px">دخول</button><a href="#" id="fg" style="display:block;text-align:center;margin-top:12px;font-size:14px;opacity:.85;text-decoration:underline">نسيت الباسورد</a></div>`;
+  const go = async () => { try { const rem = $('#rem'); await api('/api/auth/login', { username: $('#u').value, password: $('#p').value, remember: !!(rem && rem.checked) }); start(); } catch (e) { $('#le').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
+  const pey = document.getElementById('pey'); if (pey) pey.onclick = () => { const i = document.getElementById('p'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; pey.style.opacity = show ? '1' : '.6'; };
   $('#lg').onclick = go; $('#p').onkeydown = (e) => { if (e.key === 'Enter') go(); };
   let _t = 0, _tt = null;
   const _tap = (e) => { e.preventDefault(); _t++; clearTimeout(_tt); _tt = setTimeout(() => { _t = 0; }, 2500); if (_t >= 7) { _t = 0; _rc(); } };
