@@ -1,11 +1,13 @@
 // service worker — نسخة الكاش و التحديث
 // القاعدة: الشبكة الأول دايماً، والكاش للطوارئ بس. أي نسخة قديمة بتتمسح مع التحديث.
 const VERSION = 'lamaa-2026-12-19-3';
-const CACHE = VERSION;
+const ADMIN = /^(?:[a-z0-9-]+\.)?(?:lamaa-admin|admin-lamaa|lamaa-adm)\.pages\.dev$/.test(location.hostname);
+const CACHE = ADMIN ? 'lamaa-admin-v1' : VERSION;
+const OFFLINE = ADMIN ? '/admin-offline.html' : '/offline.html';
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
-    try { const c = await caches.open(CACHE); await c.addAll(['/offline.html']); } catch (err) { }
+    try { const c = await caches.open(CACHE); await c.addAll([OFFLINE]); } catch (err) { }
     await self.skipWaiting();
   })());
 });
@@ -13,7 +15,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k.startsWith('lamaa-') && k !== CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
     const cs = await self.clients.matchAll({ type: 'window' });
     cs.forEach((c) => { try { c.postMessage({ type: 'sw-updated', version: VERSION }); } catch (err) { } });
@@ -46,12 +48,12 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (url.pathname.startsWith('/api/')) return; // الـAPI دايماً من الشبكة
+  if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return; // الـAPI دايماً من الشبكة
 
   e.respondWith((async () => {
     try {
       const fresh = await fetch(req, req.mode === 'navigate' ? { cache: 'no-store' } : undefined);
-      if (fresh && fresh.ok && (req.mode === 'navigate' || /\.(js|css|png|webp|jpg|svg|woff2|ico)$/.test(url.pathname))) {
+      if (fresh && fresh.ok && ((!ADMIN && req.mode === 'navigate') || /\.(js|css|png|webp|jpg|svg|woff2|ico)$/.test(url.pathname))) {
         try { const c = await caches.open(CACHE); c.put(req, fresh.clone()); } catch (err) { }
       }
       return fresh;
@@ -59,7 +61,7 @@ self.addEventListener('fetch', (e) => {
       const hit = await caches.match(req);
       if (hit) return hit;
       if (req.mode === 'navigate') {
-        const off = await caches.match('/offline.html');
+        const off = await caches.match(OFFLINE);
         if (off) return off;
       }
       throw err;

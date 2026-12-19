@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ثبّت لوحة تحكم لمعة مدينتي | Install the dashboard</title>
+<meta name="theme-color" content="#241552">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/admin-manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/admin-apple-touch-180.png">
+<link rel="icon" href="/img/admin-favicon-48.png" sizes="any"><script>window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;});addEventListener("appinstalled",function(){window.__adminInstalled=true;window.__bip=null;});</script>
+<link rel="stylesheet" href="/vendor/fonts/cairo.css">
+<script defer src="/admin-pwa.js"></script>
+<style>
+:root{--bg:#241552;--deep:#452883;--accent:#5632a3;--accent2:#7042cc;--ink:#12262f;--muted:#5f7373;--line:#e3ecef}
+*{box-sizing:border-box}
+html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{background:#f5f2fc;font-family:'Cairo','IBM Plex Sans Arabic',system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.8;-webkit-text-size-adjust:100%}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;color:#fff}
+header .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+header .brand img{width:42px;height:42px;border-radius:12px;flex:0 0 auto}
+header p{margin:6px 0 0;color:#b7d5e4;font-size:13.5px}
+main{max-width:620px;margin:0 auto;padding:0 14px calc(34px + env(safe-area-inset-bottom))}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 10px 30px -18px rgba(7,32,46,.5);margin-bottom:12px}
+.where{display:flex;align-items:center;gap:12px}
+.where .ico{width:42px;height:42px;border-radius:12px;background:#eaf6fd;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.where .ico svg{width:24px;height:24px}
+.where .ar{font-size:17.5px;font-weight:800;color:var(--bg);line-height:1.5}
+.where .en{font-size:13px;color:#6b7f85;font-weight:600;direction:ltr;text-align:right;margin-top:3px}
+h2{font-size:17.5px;margin:0 0 6px;color:var(--bg);font-weight:800}
+h2 .en{display:block;font-size:13px;color:#6b7f85;font-weight:600;direction:ltr;text-align:right;margin-top:3px}
+.step{display:flex;gap:12px;align-items:flex-start;margin:20px 0;font-size:17px;font-weight:700;line-height:1.75;color:#16292f}
+.step .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;box-shadow:0 3px 8px -4px rgba(13,125,180,.8)}
+.step .tx{min-width:0}
+.shot{display:flex;width:fit-content;max-width:100%;align-items:center;gap:10px;margin-top:10px}
+.shot img{width:44px;height:44px;flex:0 0 auto;display:block;padding:9px;box-sizing:border-box;
+  background:#fff;border:1.5px solid #d7e8f3;border-radius:14px;object-fit:contain}
+.shot b{font-size:13.5px;font-weight:800;color:#0d5c86;line-height:1.4}
+.shot.hi img{border:2.5px solid #17a9e6;box-shadow:0 0 0 5px rgba(23,169,230,.16),0 6px 16px -8px rgba(13,125,180,.6)}
+.shot.hi b{color:#0b4f73}
+.shot b{font-size:13.5px;font-weight:800;color:#0d5c86;line-height:1.4}
+.shot.hi{padding:4px 6px;border-radius:14px;background:#eaf7ff;border:2.5px solid #17a9e6;box-shadow:0 0 0 5px rgba(23,169,230,.16),0 6px 16px -8px rgba(13,125,180,.6)}
+.shot.hi b{color:#0b4f73}
+.icoStrip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.icoStrip .it{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:13px;background:#f7fbfd;border:1.5px solid #e0edf4;min-width:0}
+.icoStrip .it img{width:30px;height:30px;flex:0 0 auto}
+.icoStrip .it span{font-size:12.5px;font-weight:800;color:#0d5c86;line-height:1.35;min-width:0}
+.icoStrip .it.hi{background:#eaf7ff;border:2.5px solid #17a9e6;box-shadow:0 0 0 5px rgba(23,169,230,.14)}
+@media(max-width:380px){.icoStrip{grid-template-columns:1fr}.shot b{font-size:13px}}
+.step .tx .en{display:block;font-size:13px;color:#7b8f95;font-weight:600;direction:ltr;text-align:right;line-height:1.6;margin-top:6px}
+.sic{width:23px;height:23px;vertical-align:-5px;margin:0 4px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;font:inherit;font-weight:800;font-size:15.5px;padding:14px;border-radius:14px;cursor:pointer;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff}
+.btn.sec{background:#fff;color:var(--accent);border:1.5px solid #cfe6f1;margin-top:9px}
+.note{font-size:12.5px;color:#8a3b00;background:#fff4e5;border-radius:12px;padding:11px 12px;line-height:1.7;margin-top:10px}
+.note .en{display:block;direction:ltr;text-align:right;margin-top:4px;color:#9a5a20}
+.ok{font-size:12.5px;color:#0a6b3f;background:#e8f7ee;border-radius:12px;padding:11px 12px;line-height:1.7;margin-top:10px;display:none}
+.fine{font-size:12.5px;color:var(--muted);line-height:1.8;margin:0}
+.fine .en{display:block;direction:ltr;text-align:right;margin-top:3px}
+.homeBtn{position:fixed;z-index:45;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline-start:14px;
+  display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:99px;
+  background:linear-gradient(135deg,#17a9e6,#0d7db4);border:2px solid rgba(255,255,255,.85);color:#fff;text-decoration:none;
+  font-weight:800;font-size:14px;max-width:calc(100vw - 28px);box-sizing:border-box;
+  box-shadow:0 12px 28px -10px rgba(0,0,0,.65),0 0 0 4px rgba(13,125,180,.18)}
+.homeBtn svg{width:18px;height:18px;flex:0 0 auto}
+.homeBtn span{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.homeBtn .en{font-size:11px;color:#b7d5e4;font-weight:600;direction:ltr;text-align:right}
+.homeBtn:active{background:rgba(255,255,255,.2)}
+.homeBtn{transition:transform .22s ease,opacity .22s ease}
+.homeBtn.away{transform:translateY(140%);opacity:0;pointer-events:none}
+footer{text-align:center;color:#7d9298;font-size:12px;padding:6px 16px calc(24px + env(safe-area-inset-bottom))}
+footer a{color:#0d7db4;text-decoration:none}
+@media(max-width:360px){.where .ar{font-size:16.5px}.step{font-size:16px}}
+.alt{margin-top:12px;border:1px solid #e3ecef;border-radius:12px;padding:0 12px;background:#f7fbfc}
+.alt summary{cursor:pointer;padding:11px 0;font-size:13.5px;font-weight:800;color:#0d7db4;list-style:none}
+.alt summary::-webkit-details-marker{display:none}
+.alt summary:before{content:"＋";display:inline-block;margin-inline-end:7px;font-weight:800}
+.alt[open] summary:before{content:"－"}
+.alt p{font-size:13px;color:#2b3d45;line-height:1.8;margin:0 0 10px}
+.alt p.en{direction:ltr;text-align:right;color:#5f7373;font-size:12.5px}
+@media(max-height:480px){
+  header{padding:12px 16px 10px}
+  header .brand{font-size:17px}
+  header p{font-size:12px}
+  main{padding-bottom:18px}
+  .card{padding:13px;margin-bottom:9px}
+}
+
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.guideScroll{min-width:0;overflow:auto;overscroll-behavior-y:contain;background:linear-gradient(180deg,var(--bg),var(--deep) 200px,#f5f2fc 200px);}
+.guideDock{display:flex;justify-content:flex-start;min-width:0;min-height:76px;align-items:center;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#f5f2fc;border-top:1px solid #e9e1fa;overflow:hidden}
+.guideDock .homeBtn{position:relative;inset:auto;background:linear-gradient(135deg,#7042cc,#4c2996);box-shadow:0 5px 14px -4px #24155270;border-color:#fff}
+.guideDock .homeBtn.away{visibility:hidden;transition:transform .22s ease,opacity .22s ease,visibility 0s linear .22s}
+.icoStrip .it[hidden]{display:none}
+.shot img,.icoStrip .it img{width:44px;height:44px;object-fit:contain}
+.shot img{padding:5px}
+.btn:focus-visible,.homeBtn:focus-visible{outline:3px solid #8766da;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.guideDock .homeBtn{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="guideScroll" id="guideScroll">
+<header>
+  <div class="brand">
+    <img src="/img/admin-icon-192.png" alt="" width="42" height="42">
+    <span>لوحة تحكم لمعة مدينتي</span>
+  </div>
+  <p>ثبّت لوحة التحكم وافتحها زي أي تطبيق<br><span style="direction:ltr;display:inline-block">Install the dashboard and open it like any app</span></p>
+</header>
+
+<main>
+  <div class="card where">
+    <div class="ico" id="ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0d7db4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.5 3 14.5 0 18"/></svg>
+    </div>
+    <div style="min-width:0">
+      <div class="ar" id="whereAr">جاري معرفة المتصفح…</div>
+      <div class="en" id="whereEn">Detecting your browser…</div>
+    </div>
+  </div>
+
+  <div class="card" id="tapCard">
+    <button class="btn" id="tapBtn" type="button">ثبّت التطبيق دلوقتي · Install now</button>
+    <p class="fine" id="tapHint" style="margin-top:8px;text-align:center">لو الزرار مش شغال، استخدم خطوات المتصفح تحت.<span class="en">If the button does nothing, use the browser steps below.</span></p>
+    <div class="ok" id="tapOk">تم التثبيت. هتلاقي الأيقونة على شاشتك.<span class="en">Installed. The icon is on your home screen.</span></div>
+  </div>
+
+  <div class="card">
+    <h2>شكل الأيقونات اللي هتدور عليها<span class="en">The icons to look for</span></h2>
+    <div class="icoStrip">
+      <div class="it"><img id="legendShare" src="/img/install/ios-share.png?v=2" alt="Share"><span>زر المشاركة</span></div>
+      <div class="it"><img id="legendMenu" src="/img/install/ios-dots.png?v=2" alt="Menu"><span>قائمة ⋮</span></div>
+      <div class="it hi"><img src="/img/install/chrome-desktop-install.png" alt="Install"><span>أيقونة التثبيت في شريط العنوان</span></div>
+      <div class="it hi"><img id="legendHome" src="/img/install/ios-addhome.png?v=2" alt="Add to Home Screen"><span>«إضافة إلى الشاشة الرئيسية»</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>الخطوات<span class="en">Steps</span></h2>
+    <div id="steps"></div>
+    <details class="alt" id="altShare" style="display:none">
+      <summary>مش لاقي زر المشاركة؟ <span lang="en" dir="ltr">Can’t find the Share button?</span></summary>
+      <p>على نسخ آيفون الجديدة زر المشاركة ممكن يبقى في مكان تاني: جوه قائمة «⋯» فوق على يمين شريط العنوان، أو على شريط العنوان نفسه (خصوصاً لو الموبايل بالعرض). الطريق البديل: دوس «⋯» ← «مشاركة» ← «إضافة إلى الشاشة الرئيسية».</p>
+      <p class="en">On newer iOS the Share button may live elsewhere: inside the “⋯” menu at the top right of the address bar, or on the address bar itself (especially in landscape). Alternative path: tap “⋯” → “Share” → “Add to Home Screen”.</p>
+    </details>
+    <div class="note" id="noTap" style="display:none">
+      الخطوات اللي فوق بتاخد ١٠ ثواني وخلاص.
+      <span class="en">The steps above take 10 seconds.</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>ابعت اللينك لنفسك<span class="en">Send the link to yourself</span></h2>
+    <p class="fine">انسخ لينك لوحة التحكم وافتحه في المتصفح المناسب على جهازك.
+      <span class="en">Copy the dashboard link and open it in a supported browser on your device.</span></p>
+    <button class="btn sec" id="copyBtn" type="button">انسخ اللينك · Copy link</button>
+    <a class="btn sec" href="/" style="margin-top:9px">رجوع للشاشة الرئيسية · Back to home</a>
+  </div>
+</main>
+
+<footer>لوحة تحكم لمعة مدينتي · <a href="/">لوحة التحكم</a></footer>
+</div>
+<div class="guideDock">
+<a class="homeBtn" href="/" aria-label="رجوع للشاشة الرئيسية · Back to home">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  <span>رجوع للشاشة الرئيسية<span class="en">Back to home</span></span>
+</a>
+</div>
+
+<script>
+(function(){
+  var SHARE='<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="#0d7db4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M8 6.5L12 3l4 3.5"/><path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>';
+  var DOTS='<svg class="sic" viewBox="0 0 24 24" fill="#0d7db4" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  var MENU='<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="#0d7db4" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>';
+  var PLUS='<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="#0d7db4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>';
+  var COMPASS='<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="#0d7db4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
+  var COPY='<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="#0d7db4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
+  var CHROME='<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="#0d7db4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5h7.5"/><path d="M9 13.5L5.2 20"/></svg>';
+  var PHONE='<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="#0d7db4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>';
+
+  var ua = navigator.userAgent || '';
+  var plat = navigator.platform || '';
+  var iOS = /iphone|ipad|ipod/i.test(ua) || (plat === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /android/i.test(ua);
+  var samsung = /SamsungBrowser/i.test(ua);
+  var iosChrome = /CriOS/i.test(ua), iosFF = /FxiOS/i.test(ua), iosEdge = /EdgiOS/i.test(ua), iosOpera = /OPiOS/i.test(ua);
+  var iosOther = iOS && (iosChrome || iosFF || iosEdge || iosOpera);
+  var inApp = null;
+  if (/Instagram/i.test(ua)) inApp = ['انستجرام','Instagram'];
+  else if (/FBAN|FBAV|FB_IAB|FB4A/i.test(ua)) inApp = ['فيسبوك','Facebook'];
+  else if (/WhatsApp/i.test(ua)) inApp = ['واتساب','WhatsApp'];
+  else if (/TikTok|BytedanceWebview|musical_ly/i.test(ua)) inApp = ['تيك توك','TikTok'];
+  else if (/Snapchat/i.test(ua)) inApp = ['سناب شات','Snapchat'];
+  else if (/Telegram/i.test(ua)) inApp = ['تيليجرام','Telegram'];
+  else if (/LinkedInApp/i.test(ua)) inApp = ['لينكدإن','LinkedIn'];
+  else if (/Twitter/i.test(ua)) inApp = ['إكس (تويتر)','X (Twitter)'];
+  else if (/; wv\)/i.test(ua)) inApp = ['متصفح جوه تطبيق','an in-app browser'];
+
+  var name, steps;
+  function S(ar, en, icon, iconLabel, hi){ return { ar: ar, en: en, icon: icon || '', iconLabel: iconLabel || '', hi: !!hi }; }
+
+  if (inApp) {
+    name = [ 'انت فاتح من ' + inApp[0], 'You are in ' + inApp[1] ];
+    steps = [
+      S('دوس على ' + DOTS + ' (أو زرار المشاركة) في المتصفح اللي جوه التطبيق، واختار «افتح في المتصفح».', 'Tap ' + DOTS + ' (or Share) inside the app and choose “Open in browser”.', ''),
+      S('بعد ما الموقع يفتح في المتصفح، ارجع للخطوات بتاعة المتصفح ده تحت.', 'Once it opens in the browser, follow the steps for that browser below.', ''),
+      S('لو مفيش «افتح في المتصفح»، دوس ' + COPY + ' «انسخ اللينك» تحت وافتحه في سفاري أو كروم بنفسك.', 'If there is no “Open in browser”, tap ' + COPY + ' “Copy link” below and open it in Safari or Chrome.', '')
+    ];
+  } else if (iOS) {
+    var bname = iosChrome ? 'كروم' : iosFF ? 'فايرفوكس' : iosEdge ? 'إيدج' : iosOpera ? 'أوبرا' : 'سفاري';
+    var ben = iosChrome ? 'Chrome' : iosFF ? 'Firefox' : iosEdge ? 'Edge' : iosOpera ? 'Opera' : 'Safari';
+    name = ['انت فاتح من ' + bname + ' على آيفون', 'You are in ' + ben + ' on iPhone'];
+    steps = [
+      S('دوس على زر المشاركة ' + SHARE + ' اللي فوق في شريط المتصفح — جنب شريط العنوان.', 'Tap the Share button ' + SHARE + ' in the top toolbar, next to the address bar.', 'ios-share.png', 'زر المشاركة', 0),
+      S('في قائمة المشاركة، اسحب لتحت لحد ما تلاقي «إضافة إلى الشاشة الرئيسية».', 'In the share sheet, scroll down until you see “Add to Home Screen”.', 'ios-addhome.png', '«إضافة إلى الشاشة الرئيسية»', 1),
+      S('دوس على «إضافة إلى الشاشة الرئيسية» ← «إضافة». الأيقونة هتظهر على شاشتك.', 'Tap “Add to Home Screen” → “Add”. The icon appears on your home screen.', 'none')
+    ];
+  } else if (samsung) {
+    name = ['انت فاتح من سامسونج إنترنت على أندرويد','You are in Samsung Internet on Android'];
+    steps = [
+      S('دوس على قائمة ' + MENU + ' تحت على اليمين في المتصفح.', 'Tap the ' + MENU + ' menu at the bottom right.', ''),
+      S('اختار «إضافة صفحة إلى» ← «الشاشة الرئيسية».', 'Choose “Add page to” → “Home screen”.', ''),
+      S('دوس «إضافة». الأيقونة هتظهر على شاشتك.', 'Tap “Add”. The icon appears on your home screen.', '')
+    ];
+  } else if (android && /Chrome\//i.test(ua) && !/EdgA|OPR|Firefox/i.test(ua)) {
+    name = ['انت فاتح من كروم على أندرويد','You are in Chrome on Android'];
+    steps = [
+      S('دوس على قائمة ⋮ جنب شريط العنوان.', 'Tap More ⋮ next to the address bar.', 'chrome-menu.png', 'قائمة ⋮'),
+      S('اختار «التثبيت وإنشاء اختصار». في بعض النسخ هتلاقيها باسم «إضافة إلى الشاشة الرئيسية».', 'Choose “Install and create shortcut”. In some versions, look for “Add to Home screen”.', 'chrome-android-install.png', 'التثبيت وإنشاء اختصار', true),
+      S('دوس «تثبيت». هتلاقي أيقونة لوحة التحكم مع التطبيقات.', 'Tap “Install”. You’ll find the dashboard icon with your apps.', 'none')
+    ];
+  } else if (android) {
+    name = ['افتح لوحة التحكم في كروم على أندرويد','Open the dashboard in Chrome on Android'];
+    steps = [S('دوس «انسخ اللينك» تحت وافتحه في كروم، وبعدها اتبع الخطوات اللي هتظهر.', 'Tap “Copy link” below, open it in Chrome and follow the steps.', 'none')];
+  } else {
+    var mac = /Mac/i.test(plat || '') || /Macintosh/i.test(ua);
+    var chrome = /Chrome\//i.test(ua) && !/Edg\//i.test(ua) && !/OPR\//i.test(ua);
+    var edge = /Edg\//i.test(ua);
+    var firefox = /Firefox\//i.test(ua);
+    if (mac && /Safari/i.test(ua) && !chrome && !edge && !firefox) {
+      name = ['انت فاتح من سفاري على ماك','You are in Safari on Mac'];
+      steps = [
+        S('من قائمة «File» فوق اختار «Add to Dock».', 'From the File menu at the top choose “Add to Dock”.', ''),
+        S('دوس «Add». الأيقونة هتظهر في الـDock وتفتح زي أي تطبيق.', 'Click “Add”. The icon appears in your Dock and opens like an app.', ''),
+        S('لو «Add to Dock» مش موجودة، معناها نسخة الماك قديمة — حدّث الماك أو استخدم كروم.', 'If “Add to Dock” is missing, your macOS is older — update it or use Chrome.', '')
+      ];
+    } else if (chrome || edge) {
+      name = ['انت فاتح من ' + (edge ? 'إيدج' : 'كروم') + ' على الكمبيوتر', 'You are in ' + (edge ? 'Edge' : 'Chrome') + ' on desktop'];
+      steps = [
+        S('لو أيقونة التثبيت ظاهرة في شريط العنوان، دوس عليها واختار «تثبيت».', 'If the install icon appears in the address bar, click it and choose “Install”.', 'chrome-desktop-install.png', 'أيقونة التثبيت في شريط العنوان', true),
+        edge
+          ? S('أو من قائمة «…» اختار <bdi lang="en">Apps</bdi>، وبعدها <bdi lang="en">Install this site as an app</bdi>.', 'Or open the “…” menu and select Apps → Install this site as an app.', 'none')
+          : S('أو من قائمة ⋮ اختار <bdi lang="en">Cast, save, and share</bdi>، وبعدها <bdi lang="en">Install page as app</bdi>.', 'Or open the ⋮ menu and select Cast, save, and share → Install page as app.', 'chrome-menu.png', 'قائمة ⋮'),
+        S('بعد التثبيت افتح لوحة التحكم من قائمة تطبيقات الكمبيوتر.', 'After installing, open the dashboard from your computer’s app list.', 'none')
+      ];
+    } else {
+      name = ['التثبيت بيتم من كروم أو إيدج على الكمبيوتر','Installing works in Chrome or Edge on desktop'];
+      steps = [
+        S('افتح نفس اللينك في كروم أو إيدج على الكمبيوتر.', 'Open the same link in Chrome or Edge on desktop.', ''),
+        S('أو افتح الموقع من موبايلك ' + PHONE + ' وكمّل الخطوات هناك.', 'Or open the site on your phone ' + PHONE + ' and follow the steps there.', ''),
+        S('أو دوس ' + COPY + ' «انسخ اللينك» تحت وابعته لنفسك.', 'Or tap ' + COPY + ' “Copy link” below and send it to yourself.', '')
+      ];
+    }
+  }
+
+  document.getElementById('whereAr').textContent = name[0];
+  document.getElementById('whereEn').textContent = name[1];
+  function iconFor(s){
+    if (s.icon === 'none') return null;
+    if (s.icon) return { f: s.icon, l: s.iconLabel, hi: s.hi };
+    var t = s.ar;
+    if (/إضافة إلى الشاشة الرئيسية/.test(t)) return { f: 'homeadd.png', l: '«إضافة إلى الشاشة الرئيسية»', hi: true };
+    if (/شريط العنوان/.test(t)) return { f: 'install.png', l: 'أيقونة التثبيت في شريط العنوان', hi: true };
+    if (/المشاركة/.test(t)) return { f: 'share.png', l: 'زر المشاركة' };
+    if (/⋮/.test(t)) return { f: 'dots.png', l: 'قائمة ⋮' };
+    return null;
+  }
+  document.getElementById('steps').innerHTML = steps.map(function(s, i){
+    var ic = iconFor(s);
+    var shot = ic ? '<span class="shot' + (ic.hi ? ' hi' : '') + '"><img src="/img/install/' + ic.f + '?v=2" alt=""><b>' + ic.l + '</b></span>' : '';
+    return '<div class="step"><span class="n">' + (i + 1) + '</span><span class="tx">' + s.ar + shot + '<span class="en">' + s.en + '</span></span></div>';
+  }).join('');
+
+  if (!iOS) {
+    document.getElementById('legendShare').parentElement.hidden = true;
+    document.getElementById('legendMenu').src = '/img/install/chrome-menu.png';
+    document.getElementById('legendHome').src = '/img/install/chrome-android-install.png';
+    if (!android) document.getElementById('legendHome').parentElement.hidden = true;
+  }
+  if (iOS || android) document.querySelector('.icoStrip img[src="/img/install/chrome-desktop-install.png"]').parentElement.hidden = true;
+  var noTap = document.getElementById('noTap');
+  if (iOS) { noTap.style.display = 'block'; var alt = document.getElementById('altShare'); if (alt) alt.style.display = 'block'; }
+  if (inApp) { var sn = document.getElementById('safariNote'); if (sn) sn.style.display = 'block'; }
+  if (iOS) noTap.style.display = 'none';
+
+  var tap = document.getElementById('tapBtn'), hint = document.getElementById('tapHint'), ok = document.getElementById('tapOk');
+  function installed() {
+    tap.textContent = 'التطبيق متثبت ✓ · App installed';
+    hint.textContent = 'افتح لوحة التحكم من أيقونتها على جهازك. · Open the dashboard from its app icon.';
+    ok.style.display = 'none';
+  }
+  window.addEventListener('appinstalled', installed);
+  if (window.__adminInstalled || matchMedia('(display-mode: standalone)').matches || navigator.standalone) installed();
+  else if (typeof navigator.getInstalledRelatedApps === 'function') navigator.getInstalledRelatedApps().then(function(apps){ if (apps.some(function(app){ return app.platform === 'webapp' && (app.id === location.origin + '/' || app.id === '/' || app.url === location.origin + '/admin-manifest.webmanifest'); })) installed(); }).catch(function(){});
+  tap.onclick = async function(){
+    var ev = window.__bip;
+    if (ev) {
+      window.__bip = null;
+      try { await ev.prompt(); return; } catch (_) {}
+    }
+    if (tap.textContent.includes('✓')) { document.getElementById('guideScroll').scrollTo({top:0}); return; }
+    document.getElementById('steps').scrollIntoView({block:'start'});
+  };
+  (function(){
+    var hb = document.querySelector('.homeBtn'), scroller = document.getElementById('guideScroll'), t;
+    scroller.addEventListener('scroll', function(){
+      if (document.activeElement === hb) return;
+      hb.classList.add('away');
+      clearTimeout(t);
+      t = setTimeout(function(){ hb.classList.remove('away'); }, 550);
+    }, {passive:true});
+  })();
+  var copyBtn = document.getElementById('copyBtn');
+  copyBtn.onclick = function(){
+    var link = location.origin + '/';
+    var done = function(){ copyBtn.textContent = 'اتنسخ ✓ · Copied'; setTimeout(function(){ copyBtn.textContent = 'انسخ اللينك · Copy link'; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function(){ window.prompt('انسخ اللينك · Copy the link', link); });
+    else window.prompt('انسخ اللينك · Copy the link', link);
+  };
+})();
+</script>
+</body>
+</html>

@@ -603,3 +603,17 @@ input,select,textarea,button{font-family:inherit}
 @media (max-width:560px){
   .topbtns .instTop{display:inline-flex!important;font-size:11px!important;padding:6px 9px!important}
 }
+
+/* Admin app chrome, isolated from the customer header. */
+.adminShell .adminHeader{display:grid;grid-template-columns:minmax(0,auto) 8px max-content minmax(0,1fr);justify-content:stretch;position:sticky;top:0;z-index:25;background:#241552;box-shadow:0 5px 16px #16103040;padding-block-start:calc(12px + env(safe-area-inset-top));gap:8px}
+.adminShell .adminHeader #brand{white-space:normal;max-width:100%;font-size:clamp(18px,2.3vw,28px);line-height:1.35;overflow:visible}
+.adminShell .adminHeader #brand span{overflow:visible}
+.adminShell .adminHeader #brand svg{color:#c4b5fd}
+.adminShell .adminHeader #who{justify-self:end;max-width:100%;display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;justify-content:flex-end}
+.adminShell .adminHeader #who:empty{display:none}
+.adminShell .adminHeader .adminInstall{background:#6d3bd2;color:#fff;border:1px solid #c4b5fd;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:6px 12px;white-space:nowrap;font-size:13px;font-weight:800}
+.adminShell .adminHeader .adminInstall.is-installed{background:#165a42;border-color:#6ee7b7}
+.adminShell .adminHeader .adminInstall:focus-visible{outline:3px solid #e9d5ff;outline-offset:2px}
+.adminShell .adm .tabs{top:var(--admin-header,0px)}
+.adminShell .vabar{position:relative;z-index:1}
+@media(max-width:650px){.adminShell .adminHeader{grid-template-columns:minmax(0,1fr) 8px max-content}.adminShell .adminHeader #who{grid-column:1/-1}.adminShell .adminHeader .adminInstall{padding-inline:9px;font-size:12px}}
