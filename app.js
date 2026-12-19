@@ -3282,3 +3282,91 @@ boot();
     if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 }); else setTimeout(start, 1500);
   } catch (e) { }
 })();
+
+/* ---------- install the app (PWA) ---------- */
+(function () {
+  var headerBtn = document.getElementById('instBtn');
+  var HIDE_KEY = 'lamaa_inst_hide';
+  var dismissedAt = 0;
+  try { dismissedAt = Number(localStorage.getItem(HIDE_KEY) || 0) || 0; } catch (e) { }
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if (standalone) return;
+  if (dismissedAt && (Date.now() - dismissedAt) < 7 * 864e5) return;
+
+  var ua = navigator.userAgent || '';
+  var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /android/i.test(ua);
+  var inApp = /(FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Twitter|Snapchat|TikTok|; wv\))/i.test(ua);
+  var deferred = null;
+  var floatBtn = null;
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    if (!isIOS) show();
+  });
+  window.addEventListener('appinstalled', function () { hideAll(); deferred = null; });
+
+  function show() {
+    if (headerBtn) headerBtn.classList.remove('hide');
+    if (!floatBtn) {
+      floatBtn = document.createElement('button');
+      floatBtn.type = 'button';
+      floatBtn.id = 'instFloat';
+      floatBtn.className = 'instFloat';
+      floatBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>ثبّت التطبيق</span>';
+      floatBtn.onclick = go;
+      document.body.appendChild(floatBtn);
+    }
+    floatBtn.classList.remove('hide');
+  }
+  function hideAll() {
+    if (headerBtn) headerBtn.classList.add('hide');
+    if (floatBtn) floatBtn.remove();
+    floatBtn = null;
+  }
+  function remember() { try { localStorage.setItem(HIDE_KEY, String(Date.now())); } catch (e) { } }
+
+  var SHARE = '<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="#0d7db4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M8 6.5L12 3l4 3.5"/><path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>';
+
+  function close() { var w = document.getElementById('instWrap'); if (w) w.remove(); }
+
+  function sheet() {
+    close();
+    var w = document.createElement('div');
+    w.className = 'instSheetWrap'; w.id = 'instWrap';
+    w.innerHTML =
+      '<div class="instSheet" role="dialog" aria-modal="true" aria-label="تثبيت التطبيق">' +
+        (inApp ? '<div class="instWarn">انت فاتح الموقع من جوه تطبيق تاني. لازم تفتحه في Safari الأول عشان تقدر تضيفه على الشاشة الرئيسية.<br><button type="button" id="instCopy">انسخ اللينك</button></div>' : '') +
+        '<h3>ثبّت «لمعة مدينتي» على شاشتك</h3>' +
+        '<p class="sub">خطوتين وخلاص، وتفتح من على شاشة موبايلك على طول.</p>' +
+        '<div class="instStep"><b>١</b><span>دوس على زر المشاركة ' + SHARE + ' اللي تحت في شريط Safari.</span></div>' +
+        '<div class="instStep"><b>٢</b><span>اختار «إضافة إلى الشاشة الرئيسية» وبعدها «إضافة».</span></div>' +
+        '<div class="instNote">كده هيفتح زي أي أبليكيشن، من غير شريط المتصفح.</div>' +
+        '<button class="instClose" id="instOk">تمام</button>' +
+      '</div>' +
+      '<div class="instArrow"><i>↓</i>زر المشاركة تحت</div>';
+    w.addEventListener('click', function (e) { if (e.target === w) { close(); } });
+    document.body.appendChild(w);
+    var ok = document.getElementById('instOk'); if (ok) ok.onclick = function () { remember(); hideAll(); close(); };
+    var cp = document.getElementById('instCopy');
+    if (cp) cp.onclick = function () {
+      var link = location.origin + '/';
+      var done = function () { cp.textContent = 'اتنسخ ✓'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { window.prompt('انسخ اللينك:', link); });
+      else window.prompt('انسخ اللينك:', link);
+    };
+  }
+
+  function go() {
+    if (deferred) {
+      var d = deferred; deferred = null;
+      d.prompt();
+      if (d.userChoice && d.userChoice.then) d.userChoice.then(function (c) { if (c && c.outcome === 'accepted') hideAll(); });
+      return;
+    }
+    sheet();
+  }
+
+  if (headerBtn) headerBtn.onclick = go;
+  if (isIOS || isAndroid || deferred) show();
+})();
