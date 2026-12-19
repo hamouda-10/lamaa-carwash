@@ -3373,18 +3373,12 @@ boot();
   } catch (e) { }
 })();
 
-/* ---------- install the app (PWA) ---------- */
+/* ---------- install the app (PWA): one permanent header button ---------- */
 (function () {
-  var bar = document.getElementById('instBar');
-  if (!bar) return;
-  var where = document.getElementById('instWhere');
+  var topBtn = document.getElementById('instBtnTop');
+  if (!topBtn) return;
+  var panel = document.getElementById('instPanel');
   var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-  if (standalone) { bar.classList.add('hide'); return; }
-  var HIDE_KEY = 'lamaa_inst_hide';
-  var REAPPEAR_MS = 14 * 864e5;
-  var hiddenAt = 0;
-  try { hiddenAt = Number(localStorage.getItem(HIDE_KEY) || 0) || 0; } catch (e) { }
-  if (hiddenAt && (Date.now() - hiddenAt) < REAPPEAR_MS) { bar.classList.add('hide'); return; }
 
   var ua = navigator.userAgent || '';
   var plat = navigator.platform || '';
@@ -3392,6 +3386,7 @@ boot();
   var android = /android/i.test(ua);
   var samsung = /SamsungBrowser/i.test(ua);
   var iosChrome = /CriOS/i.test(ua), iosFF = /FxiOS/i.test(ua), iosEdge = /EdgiOS/i.test(ua), iosOpera = /OPiOS/i.test(ua);
+  var iosOther = iOS && (iosChrome || iosFF || iosEdge || iosOpera);
   var inApp = null;
   if (/Instagram/i.test(ua)) inApp = ['انستجرام', 'Instagram'];
   else if (/FBAN|FBAV|FB_IAB|FB4A/i.test(ua)) inApp = ['فيسبوك', 'Facebook'];
@@ -3403,61 +3398,110 @@ boot();
   else if (/Twitter/i.test(ua)) inApp = ['إكس (تويتر)', 'X (Twitter)'];
   else if (/; wv\)/i.test(ua)) inApp = ['متصفح جوه تطبيق', 'an in-app browser'];
 
-  var ar, en;
-  if (inApp) { ar = 'انت فاتح من ' + inApp[0]; en = 'You are in ' + inApp[1]; }
-  else if (iOS && iosChrome) { ar = 'انت فاتح من كروم على آيفون'; en = 'You are in Chrome on iPhone'; }
-  else if (iOS && iosFF) { ar = 'انت فاتح من فايرفوكس على آيفون'; en = 'You are in Firefox on iPhone'; }
-  else if (iOS && iosEdge) { ar = 'انت فاتح من إيدج على آيفون'; en = 'You are in Edge on iPhone'; }
-  else if (iOS && iosOpera) { ar = 'انت فاتح من أوبرا على آيفون'; en = 'You are in Opera on iPhone'; }
-  else if (iOS) { ar = 'انت فاتح من سفاري على آيفون'; en = 'You are in Safari on iPhone'; }
-  else if (samsung) { ar = 'انت فاتح من سامسونج إنترنت على أندرويد'; en = 'You are in Samsung Internet on Android'; }
-  else if (android) { ar = 'انت فاتح من كروم على أندرويد'; en = 'You are in Chrome on Android'; }
-  else { ar = 'انت فاتح من متصفح على الكمبيوتر'; en = 'You are in a desktop browser'; }
-  if (where) where.textContent = ar + ' · ' + en.replace(/^You are in /, '').replace(/^You are /, '');
+  var where;
+  if (inApp) where = 'انت فاتح من ' + inApp[0] + ' · ' + inApp[1];
+  else if (iOS && iosChrome) where = 'انت فاتح من كروم على آيفون · Chrome on iPhone';
+  else if (iOS && iosFF) where = 'انت فاتح من فايرفوكس على آيفون · Firefox on iPhone';
+  else if (iOS && iosEdge) where = 'انت فاتح من إيدج على آيفون · Edge on iPhone';
+  else if (iOS && iosOpera) where = 'انت فاتح من أوبرا على آيفون · Opera on iPhone';
+  else if (iOS) where = 'انت فاتح من سفاري على آيفون · Safari on iPhone';
+  else if (samsung) where = 'انت فاتح من سامسونج إنترنت · Samsung Internet';
+  else if (android) where = 'انت فاتح من كروم على أندرويد · Chrome on Android';
+  else where = 'انت فاتح من متصفح على الكمبيوتر · Desktop browser';
 
-  var deferred = null;
-  var topBtn = document.getElementById('instBtnTop');
-  function runPrompt() {
-    if (!deferred) return false;
-    var d = deferred; deferred = null;
-    d.prompt();
-    if (d.userChoice && d.userChoice.then) d.userChoice.then(function (c) {
-      if (c && c.outcome === 'accepted') { bar.classList.add('hide'); if (topBtn) topBtn.textContent = 'التطبيق متثبت ✓'; }
-    });
-    return true;
+  var deferred = (typeof window !== 'undefined' && window.__bip) ? window.__bip : null;
+  var installed = standalone;
+  function label() {
+    topBtn.textContent = installed ? 'التطبيق متثبت ✓' : 'ثبّت التطبيق';
+    topBtn.setAttribute('title', installed ? 'التطبيق متثبت' : 'ثبّت التطبيق على شاشتك');
   }
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); deferred = e;
-    if (topBtn) topBtn.classList.remove('hide');
-  });
-  window.addEventListener('appinstalled', function () {
-    bar.classList.add('hide'); deferred = null;
-    if (topBtn) topBtn.textContent = 'التطبيق متثبت ✓';
-  });
-  if (topBtn) {
-    // The install button is permanent: no condition ever hides it.
-    topBtn.classList.remove('hide');
-    if (standalone) {
-      topBtn.textContent = 'التطبيق متثبت ✓';
-      topBtn.setAttribute('title', 'التطبيق متثبت');
+  label();
+
+  // If the app is already installed, Chrome never fires beforeinstallprompt.
+  // Ask the browser directly so the button can say "installed" instead of failing.
+  try {
+    if (!installed && navigator.getInstalledRelatedApps) {
+      navigator.getInstalledRelatedApps().then(function (apps) {
+        if (apps && apps.length) { installed = true; label(); }
+      }).catch(function () { });
     }
-    topBtn.addEventListener('click', function () {
-      if (standalone) { location.href = '/install'; return; }
-      if (!runPrompt()) location.href = '/install';
-    });
+  } catch (e) { }
+
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; window.__bip = e; });
+  window.addEventListener('appinstalled', function () { installed = true; deferred = null; label(); hidePanel(); });
+
+  function hidePanel() { if (panel) panel.classList.add('hide'); }
+  function row(n, txt) { return '<div class="ipStep"><b>' + n + '</b><span>' + txt + '</span></div>'; }
+
+  function body() {
+    if (installed) {
+      return row('✓', 'التطبيق متثبت على الجهاز ده. افتحه من أيقونته على سطح المكتب أو من قائمة ابدأ.') +
+        row('↗', 'مش لاقي الأيقونة؟ اكتب chrome://apps في شريط العنوان في كروم، أو edge://apps في إيدج.');
+    }
+    if (inApp) {
+      return row('١', 'انت فاتح الصفحة جوه ' + inApp[0] + '. دوس ⋮ ← «افتح في المتصفح» الأول.') +
+        row('٢', 'بعد ما تفتح في كروم أو سفاري، اضغط «ثبّت التطبيق» تاني.');
+    }
+    if (iOS) {
+      return row('١', 'دوس زر المشاركة فوق في شريط المتصفح.') +
+        row('٢', 'في القائمة، اسحب لتحت لحد «إضافة إلى الشاشة الرئيسية».') +
+        row('٣', 'دوس «إضافة إلى الشاشة الرئيسية» ← «إضافة».');
+    }
+    if (android) {
+      return row('١', 'دوس زر المشاركة فوق في شريط المتصفح.') +
+        row('٢', 'اختار «إضافة إلى الشاشة الرئيسية» (أو من ⋮ ← نفس الخيار).') +
+        row('٣', 'دوس «إضافة».');
+    }
+    var edge = /Edg\//i.test(ua);
+    return row('١', 'دوس ⋮ فوق على يمين المتصفح.') +
+      row('٢', 'اختار «Cast, save and share» ← «' + (edge ? 'Apps ← Install this site as an app' : 'Install page as app') + '».') +
+      row('٣', 'أو دوس أيقونة التثبيت الصغيرة في شريط العنوان (شاشة عليها سهم).') +
+      row('٤', 'لو التطبيق كان متثبت قبل كده ومسحته، اعمل تحديث للصفحة وجرّب تاني.');
   }
 
-  // The bar never goes away by dismissal: it stays until the site is installed.
-  var link = bar.querySelector('.ibLink');
-  if (link) link.addEventListener('click', function (e) {
-    if (!runPrompt()) return; // no native prompt (iOS/Safari): let the link open /install
-    e.preventDefault();
+  function copyLink(btn) {
+    var link = location.origin + '/';
+    var done = function () { btn.textContent = 'اتنسخ ✓'; setTimeout(function () { btn.textContent = 'انسخ اللينك'; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { window.prompt('انسخ اللينك', link); });
+    else window.prompt('انسخ اللينك', link);
+  }
+
+  function showPanel() {
+    if (!panel) { location.href = '/install'; return; }
+    if (!panel.classList.contains('hide')) { hidePanel(); return; }
+    var t = document.getElementById('instPanelTitle');
+    var st = document.getElementById('instPanelSteps');
+    if (t) t.innerHTML = (installed ? 'التطبيق متثبت ✓' : 'تثبيت «لمعة مدينتي» كتطبيق') +
+      '<div class="ipWhere">' + where + '</div>';
+    if (st) {
+      st.innerHTML = body();
+      var cb = st.querySelector('.instCopy');
+      if (cb) cb.addEventListener('click', function () { copyLink(cb); });
+    }
+    panel.classList.remove('hide');
+    var r = topBtn.getBoundingClientRect();
+    var pw = panel.getBoundingClientRect().width || 290;
+    panel.style.top = Math.round(r.bottom + 8) + 'px';
+    panel.style.left = Math.min(Math.max(8, Math.round(r.left)), Math.max(8, Math.round(window.innerWidth - pw - 8))) + 'px';
+    setTimeout(function () {
+      document.addEventListener('click', function onDoc(ev) {
+        if (!panel.contains(ev.target) && !topBtn.contains(ev.target)) { hidePanel(); document.removeEventListener('click', onDoc); }
+      });
+    }, 0);
+  }
+
+  topBtn.classList.remove('hide');
+  topBtn.addEventListener('click', function () {
+    var ev = deferred || window.__bip;
+    if (ev && !installed) {
+      var d = ev; deferred = null; window.__bip = null;
+      d.prompt();
+      if (d.userChoice && d.userChoice.then) d.userChoice.then(function (c) {
+        if (c && c.outcome === 'accepted') { installed = true; label(); }
+        else showPanel();
+      });
+      return;
+    }
+    showPanel();
   });
-  var xBtn = document.getElementById('instX');
-  if (xBtn) xBtn.addEventListener('click', function (e) {
-    e.preventDefault(); e.stopPropagation();
-    try { localStorage.setItem(HIDE_KEY, String(Date.now())); } catch (err) { }
-    bar.classList.add('hide');
-  });
-  bar.classList.remove('hide');
 })();

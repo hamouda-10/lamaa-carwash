@@ -531,7 +531,22 @@ input,select,textarea,button{font-family:inherit}
 /* header install button (desktop one-tap) */
 .topbtns .instTop{background:linear-gradient(135deg,#17a9e6,#0d7db4);border-color:rgba(255,255,255,.35);color:#fff;font-weight:800}
 .topbtns .instTop.hide{display:none}
-@media (max-width:560px){.topbtns .instTop{display:none!important}}
+
+/* install popover panel: the button always opens this when the browser has no native prompt */
+#instPanel{position:fixed;z-index:90;width:min(320px,calc(100vw - 16px));box-sizing:border-box;
+  background:#fff;color:#0d2b3a;border:1px solid #d6e6ef;border-radius:16px;padding:14px 14px 12px;
+  box-shadow:0 18px 46px rgba(4,26,38,.34),0 2px 8px rgba(4,26,38,.14);text-align:start;direction:rtl}
+#instPanel.hide{display:none}
+#instPanel>b{display:block;font-size:14.5px;font-weight:800;color:#0d2b3a;margin:0 0 9px;line-height:1.5}
+#instPanel #instPanelSteps{display:flex;flex-direction:column;gap:7px}
+#instPanel .ipStep{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;line-height:1.6;color:#26485a}
+#instPanel .ipStep b{flex:0 0 auto;width:21px;height:21px;margin:0;border-radius:50%;background:#17a9e6;color:#fff;
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+#instPanel .ipWhere{font-weight:600;font-size:11.5px;color:#5f7373;margin:-4px 0 9px}
+#instPanel .instCopy{margin-top:10px;width:100%;border:1.5px solid #cfe6f1;background:#f4fafd;color:#0d7db4;
+  font:inherit;font-size:13px;font-weight:800;padding:10px;border-radius:11px;cursor:pointer}
+#instPanel .instPanelLink{display:block;margin-top:11px;padding-top:10px;border-top:1px solid #e6eff4;
+  font-size:12.5px;font-weight:700;color:#0d7db4;text-decoration:none}
 
 /* install bar: link + close button (phones) */
 .instBar .ibLink{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto;text-decoration:none;color:#fff}

@@ -24,5 +24,12 @@
     }
   ],
   "id": "/",
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://lamaa-carwash.pages.dev/manifest.webmanifest",
+      "id": "/"
+    }
+  ]
 }
