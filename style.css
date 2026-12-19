@@ -207,7 +207,8 @@ textarea{min-height:88px;resize:vertical}
   border-radius:99px;padding:9px 14px;font-weight:700;white-space:nowrap;cursor:pointer;font-size:13px;
   transition:background .15s,color .15s;
 }
-.tabs button.on{background:linear-gradient(135deg,#17a9e6,#0b74a8);color:#05293c;border-color:transparent}
+:root{--admin-active-tab-bg:linear-gradient(135deg,#17a9e6,#0b74a8)}
+.tabs button.on{background:var(--admin-active-tab-bg);color:#05293c;border-color:transparent}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;font-size:13.5px}
 th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--ln);vertical-align:top}
 th{background:#eef6fb;font-size:12.5px;font-weight:800;color:#2b5259;white-space:nowrap}
@@ -605,18 +606,18 @@ input,select,textarea,button{font-family:inherit}
 }
 
 /* Admin app chrome, isolated from the customer header. */
-.adminShell .adminHeader{display:grid;grid-template-columns:minmax(0,auto) 8px max-content minmax(0,1fr);justify-content:stretch;position:sticky;top:0;z-index:25;background:#7dd3fc;color:#0c2e43;box-shadow:0 5px 16px #0c2e4340;padding-block-start:calc(12px + env(safe-area-inset-top));gap:8px}
-.adminShell .adminHeader #brand{white-space:normal;max-width:100%;font-size:clamp(18px,2.3vw,28px);line-height:1.35;overflow:visible;color:#0c2e43}
+.adminShell .adminHeader{display:grid;grid-template-columns:minmax(0,auto) 8px max-content minmax(0,1fr);justify-content:stretch;position:sticky;top:0;z-index:25;background:var(--admin-active-tab-bg);color:#071b29;box-shadow:0 5px 16px #0c2e4340;padding-block-start:calc(12px + env(safe-area-inset-top));gap:8px}
+.adminShell .adminHeader #brand{white-space:normal;max-width:100%;font-size:clamp(19px,2.3vw,28px);line-height:1.35;overflow:visible;color:#071b29}
 .adminShell .adminHeader #brand span{overflow:visible}
-.adminShell .adminHeader #brand svg{color:#075277;filter:none}
+.adminShell .adminHeader #brand svg{color:#071b29;filter:none}
 .adminShell .adminHeader #live{background:#236686}
 .adminShell .adminHeader #live.on{background:#075277;box-shadow:0 0 0 4px #07527738}
-.adminShell .adminHeader #who a{background:#e0f5ff;color:#0c2e43;border:1px solid #236686}
+.adminShell .adminHeader #who a{background:#fff;color:#0c2e43;border:1px solid #b8d8e8}
 .adminShell .adminHeader a:focus-visible{outline:3px solid #0c2e43;outline-offset:2px}
-.adminShell .adminHeader #who{justify-self:end;max-width:100%;display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;justify-content:flex-end}
+.adminShell .adminHeader #who{justify-self:end;max-width:100%;display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;justify-content:flex-end;background:#e6f6ff;color:#071b29;padding:2px 6px;border-radius:99px}
 .adminShell .adminHeader #who:empty{display:none}
-.adminShell .adminHeader .adminInstall{background:#075985;color:#fff;border:1px solid #075985;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:6px 12px;white-space:nowrap;font-size:13px;font-weight:800}
-.adminShell .adminHeader .adminInstall.is-installed{background:#165a42;border-color:#6ee7b7}
+.adminShell .adminHeader .adminInstall{background:#fff;color:#0c2e43;border:1px solid #fff;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:6px 12px;white-space:nowrap;font-size:13px;font-weight:800}
+.adminShell .adminHeader .adminInstall.is-installed{background:#f0fdf4;color:#165a42;border-color:#d1fae5}
 .adminShell .adminHeader .adminInstall:focus-visible{outline:3px solid #0c2e43;outline-offset:2px}
 .adminShell .adm .tabs{top:var(--admin-header,0px)}
 .adminShell .vabar{position:relative;z-index:1}
