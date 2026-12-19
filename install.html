@@ -11,7 +11,7 @@
 :root{--bg:#07202e;--deep:#0b2c3d;--accent:#0d7db4;--accent2:#17a9e6;--ink:#12262f;--muted:#5f7373;--line:#e3ecef}
 *{box-sizing:border-box}
 html,body{margin:0;max-width:100%;overflow-x:hidden}
-body{background:linear-gradient(180deg,#07202e 0,#0b2c3d 200px,#f2f7f8 200px);padding-bottom:96px;font-family:'Cairo','IBM Plex Sans Arabic',system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.8;-webkit-text-size-adjust:100%}
+body{background:linear-gradient(180deg,#07202e 0,#0b2c3d 200px,#f2f7f8 200px);padding-bottom:calc(132px + env(safe-area-inset-bottom));font-family:'Cairo','IBM Plex Sans Arabic',system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.8;-webkit-text-size-adjust:100%}
 header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;color:#fff}
 header .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
 header .brand svg{width:26px;height:26px;flex:0 0 auto}
@@ -61,6 +61,8 @@ h2 .en{display:block;font-size:13px;color:#6b7f85;font-weight:600;direction:ltr;
 .homeBtn span{display:flex;flex-direction:column;line-height:1.35;min-width:0}
 .homeBtn .en{font-size:11px;color:#b7d5e4;font-weight:600;direction:ltr;text-align:right}
 .homeBtn:active{background:rgba(255,255,255,.2)}
+.homeBtn{transition:transform .22s ease,opacity .22s ease}
+.homeBtn.away{transform:translateY(140%);opacity:0;pointer-events:none}
 footer{text-align:center;color:#7d9298;font-size:12px;padding:6px 16px calc(24px + env(safe-area-inset-bottom))}
 footer a{color:#0d7db4;text-decoration:none}
 @media(max-width:360px){.where .ar{font-size:16.5px}.step{font-size:16px}}
@@ -139,8 +141,8 @@ footer a{color:#0d7db4;text-decoration:none}
 
   <div class="card">
     <h2>ابعت اللينك لنفسك<span class="en">Send the link to yourself</span></h2>
-    <p class="fine">انسخ اللينك وافتحه في سفاري (آيفون) أو كروم (أندرويد)، وبعدها كمّل الخطوات.
-      <span class="en">Copy the link and open it in Safari (iPhone) or Chrome (Android), then follow the steps.</span></p>
+    <p class="fine">انسخ اللينك وافتحه في كروم على الآيفون أو أندرويد، وبعدها كمّل الخطوات.
+      <span class="en">Copy the link and open it in Chrome on your iPhone or Android, then follow the steps.</span></p>
     <button class="btn sec" id="copyBtn" type="button">انسخ اللينك · Copy link</button>
     <a class="btn sec" href="/" style="margin-top:9px">رجوع للشاشة الرئيسية · Back to home</a>
   </div>
@@ -299,6 +301,18 @@ footer a{color:#0d7db4;text-decoration:none}
     };
   }
   wireCopy(document.getElementById('copyBtn2'));
+  (function homeBtnScroll(){
+    var hb = document.querySelector('.homeBtn'); if (!hb) return;
+    var last = window.scrollY, t = null;
+    window.addEventListener('scroll', function(){
+      var y = window.scrollY, d = y - last; last = y;
+      if (d > 6) hb.classList.add('away');
+      else if (d < -6) hb.classList.remove('away');
+      clearTimeout(t);
+      t = setTimeout(function(){ hb.classList.remove('away'); }, 700);
+    }, { passive: true });
+  })();
+
   var copyBtn = document.getElementById('copyBtn');
   copyBtn.onclick = function(){
     var link = location.origin + '/';
