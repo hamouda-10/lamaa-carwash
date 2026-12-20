@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Rebuild the embedded STATIC map inside site/_worker.js from the files on disk.
 
-The deployed worker serves every static file from an embedded base64 map, so
-editing index.html / app.js / style.css has no effect until this script is run.
+Keep HTML and the service worker in the edge bundle for aliases and response
+headers. Generate an allowlist for versioned scripts, styles, fonts, and media
+that Cloudflare Pages serves from its native asset CDN.
 
 Usage:
     python3 repack.py [site_dir]
@@ -33,6 +34,11 @@ MIME = {
 }
 
 SKIP = {"_worker.js"}
+CDN_ROOT = {"/app.js", "/admin.js", "/admin-pwa.js", "/style.css"}
+
+
+def is_cdn_asset(path):
+    return path in CDN_ROOT or path.startswith(("/img/", "/vendor/"))
 
 
 def bump_versions(site):
@@ -63,7 +69,7 @@ def bump_versions(site):
 
 
 def entries(site):
-    out = {}
+    out, cdn = {}, []
     for root, _dirs, files in os.walk(site):
         for name in files:
             if name in SKIP or name.endswith(".bak") or name.endswith(".map"):
@@ -75,10 +81,13 @@ def entries(site):
             if not mime:
                 print("skip (unknown type):", rel)
                 continue
+            if is_cdn_asset(rel):
+                cdn.append(rel)
+                continue
             with open(full, "rb") as fh:
                 data = fh.read()
             out[rel] = (mime, base64.b64encode(data).decode("ascii"))
-    return out
+    return out, sorted(cdn)
 
 
 def main():
@@ -99,20 +108,21 @@ def main():
     bumped = bump_versions(site)
     if bumped:
         print("version bump:", ", ".join(bumped))
-    files = entries(site)
+    files, cdn = entries(site)
     lines = ["var STATIC = {"]
     for rel in sorted(files):
         mime, b64 = files[rel]
         lines.append('  "%s": { "t": "%s", "b": "%s" },' % (rel, mime, b64))
     block = "\n".join(lines).rstrip(",") + "\n};"
 
-    new = src[:start] + block + src[end + 3:]
+    tail = re.sub(r"^\nvar CDN_ASSETS = new Set\(.*?\);", "", src[end + 3:], count=1)
+    new = src[:start] + block + "\nvar CDN_ASSETS = new Set(" + json.dumps(cdn, separators=(",", ":")) + ");" + tail
     open(worker, "w", encoding="utf-8").write(new)
 
     added = sorted(set(files) - old_keys)
     removed = sorted(old_keys - set(files))
     print("worker bytes: %d -> %d" % (len(src), len(new)))
-    print("files embedded: %d" % len(files))
+    print("files embedded: %d, on Pages assets: %d" % (len(files), len(cdn)))
     if added:
         print("added:", ", ".join(added))
     if removed:

@@ -467,7 +467,8 @@ const VIEWS = {
     const to = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
     const rows = await api(`/api/admin/bookings?from=${day}&to=${to}`);
     const live = rows.filter(b => !['cancelled', 'expired', 'done'].includes(b.status));
-    const doneToday = rows.filter(b => b.status === 'done');
+    const dayInCairo = new Intl.DateTimeFormat('en-CA', {timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'});
+    const doneToday = rows.filter(b => b.status === 'done' && dayInCairo.format(new Date(b.start_at)) === day);
     const dstr = (iso) => new Date(iso).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'Africa/Cairo' });
     const groups = {};
     for (const b of live) { const k = dstr(b.start_at); (groups[k] = groups[k] || []).push(b); }
